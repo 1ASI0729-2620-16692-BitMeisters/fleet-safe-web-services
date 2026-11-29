@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * Anti-corruption layer towards Identity and Access, which keeps the user accounts of the drivers.
  */
-@Service
+@Service("fleetExternalIamService")
 public class ExternalIamService {
 
     private final IamContextFacade iamContextFacade;
