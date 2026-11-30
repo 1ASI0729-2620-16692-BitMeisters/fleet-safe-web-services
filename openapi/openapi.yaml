@@ -25,6 +25,8 @@ tags:
     description: Document types and the documents of each vehicle, with their validity.
   - name: Incident Management
     description: Incidents of the vehicles, their corrective actions, repairs and follow-ups.
+  - name: Subscriptions
+    description: Plans of FleetSafe and the subscription of each company.
 paths:
   /tokens:
     $ref: './identity-and-access.yaml#/paths/~1tokens'
@@ -96,6 +98,14 @@ paths:
     $ref: './incident-management.yaml#/paths/~1incidents~1{id}~1repairs~1{repairId}'
   /incidents/{id}/follow-ups:
     $ref: './incident-management.yaml#/paths/~1incidents~1{id}~1follow-ups'
+  /plans:
+    $ref: './subscriptions.yaml#/paths/~1plans'
+  /subscriptions:
+    $ref: './subscriptions.yaml#/paths/~1subscriptions'
+  /subscriptions/current:
+    $ref: './subscriptions.yaml#/paths/~1subscriptions~1current'
+  /subscriptions/{id}:
+    $ref: './subscriptions.yaml#/paths/~1subscriptions~1{id}'
 
 components:
   securitySchemes:

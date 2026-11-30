@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Subscriptions: the catalog of plans (Free, Premium and Enterprise), the subscription of the company to a plan by its administrator, its current subscription and its cancellation. The Enterprise plan is agreed with sales.
+
 ## [0.3.0] - 2026-11-08
 
 ### Added

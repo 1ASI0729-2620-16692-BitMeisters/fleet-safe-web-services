@@ -1,0 +1,220 @@
+openapi: 3.1.0
+info:
+  title: FleetSafe API - Subscriptions
+  version: 0.1.0
+paths:
+  /plans:
+    get:
+      tags: [Subscriptions]
+      operationId: getPlans
+      summary: List the plans
+      description: >-
+        Roles: any authenticated user of the company. Returns the catalog of plans with their price,
+        the vehicles they allow and the features they include. Feature codes are translated by the client.
+      parameters:
+        - $ref: './common.yaml#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Plans of the catalog.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlanResource'
+        '401':
+          $ref: './common.yaml#/components/responses/Unauthorized'
+
+  /subscriptions:
+    post:
+      tags: [Subscriptions]
+      operationId: subscribeCompany
+      summary: Subscribe the company to a plan
+      description: >-
+        Roles: ADMINISTRATOR. The company is the one of the token. Subscribing to another plan cancels
+        the current subscription. The ENTERPRISE plan is agreed with sales and answers 422.
+      parameters:
+        - $ref: './common.yaml#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscribeResource'
+      responses:
+        '201':
+          description: Company subscribed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResource'
+        '400':
+          $ref: './common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: './common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: './common.yaml#/components/responses/Forbidden'
+        '409':
+          description: The company is already subscribed to that plan.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common.yaml#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: The company is already subscribed to this plan.
+        '422':
+          description: The plan is agreed with sales.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common.yaml#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Unprocessable Content
+                status: 422
+                detail: The Enterprise plan is agreed with sales. Contact sales to subscribe to it.
+
+  /subscriptions/current:
+    get:
+      tags: [Subscriptions]
+      operationId: getCurrentSubscription
+      summary: Get the current subscription of the company
+      description: >-
+        Roles: any authenticated user of the company. Answers 404 while the company has no active subscription.
+      parameters:
+        - $ref: './common.yaml#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: The active subscription.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResource'
+        '401':
+          $ref: './common.yaml#/components/responses/Unauthorized'
+        '404':
+          $ref: './common.yaml#/components/responses/NotFound'
+
+  /subscriptions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Subscriptions]
+      operationId: cancelSubscription
+      summary: Cancel a subscription of the company
+      description: >-
+        Roles: ADMINISTRATOR. Send status CANCELLED; the subscription no longer renews. A subscription
+        of another company answers 404.
+      parameters:
+        - $ref: './common.yaml#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSubscriptionResource'
+      responses:
+        '200':
+          description: Subscription cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResource'
+        '400':
+          $ref: './common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: './common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: './common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './common.yaml#/components/responses/NotFound'
+        '409':
+          description: The subscription is already cancelled.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common.yaml#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: The subscription is already cancelled.
+
+components:
+  schemas:
+    PlanCode:
+      type: string
+      enum: [FREE, PREMIUM, ENTERPRISE]
+    PlanResource:
+      type: object
+      required: [code, currency, selfService, features]
+      properties:
+        code:
+          $ref: '#/components/schemas/PlanCode'
+        monthlyPrice:
+          type: [number, 'null']
+          description: Price per month; null when it is agreed with sales.
+          example: 199.00
+        currency:
+          type: string
+          description: ISO 4217 code of the price.
+          example: PEN
+        maxVehicles:
+          type: [integer, 'null']
+          description: Vehicles the company can register; null when there is no limit.
+          example: 50
+        selfService:
+          type: boolean
+          description: Whether an administrator can subscribe without contacting sales.
+        features:
+          type: array
+          items:
+            type: string
+            enum: [PRE_OPERATIONAL_INSPECTION, FLEET_REGISTRY, OPERATIONAL_STATUS, INCIDENT_MANAGEMENT,
+                   VEHICLE_DOCUMENTATION, ADVANCED_FOLLOW_UP, MULTIPLE_FLEETS, GUIDED_ONBOARDING]
+    SubscribeResource:
+      type: object
+      required: [planCode]
+      properties:
+        planCode:
+          $ref: '#/components/schemas/PlanCode'
+    UpdateSubscriptionResource:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [CANCELLED]
+    SubscriptionResource:
+      type: object
+      required: [id, companyId, planCode, status, startedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        planCode:
+          $ref: '#/components/schemas/PlanCode'
+        status:
+          type: string
+          enum: [ACTIVE, CANCELLED]
+        startedAt:
+          type: string
+          format: date-time
+        renewsAt:
+          type: [string, 'null']
+          format: date-time
+          description: Next renewal; null for the free plan and for a cancelled subscription.
+        cancelledAt:
+          type: [string, 'null']
+          format: date-time
