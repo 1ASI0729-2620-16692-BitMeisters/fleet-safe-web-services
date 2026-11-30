@@ -25,13 +25,20 @@ public class SubscriptionCommandServiceImpl implements SubscriptionCommandServic
     @Override
     @Transactional
     public Result<Subscription, SubscriptionCommandFailure> handle(SubscribeCompanyCommand command) {
-        if (!PlanCatalog.of(command.planCode()).selfService()) {
+        var plan = PlanCatalog.of(command.planCode());
+        if (!plan.selfService()) {
             log.warn("Plan requires contacting sales: companyId={}, plan={}", command.companyId().value(), command.planCode());
             return Result.failure(new SubscriptionCommandFailure.PlanRequiresSalesContact());
         }
+        if (!plan.covers(command.vehicles())) {
+            log.warn("Vehicle limit exceeded: companyId={}, plan={}, vehicles={}",
+                    command.companyId().value(), command.planCode(), command.vehicles());
+            return Result.failure(new SubscriptionCommandFailure.VehicleLimitExceeded());
+        }
         var current = subscriptionRepository.findActiveByCompanyId(command.companyId());
-        if (current.isPresent() && current.get().isFor(command.planCode())) {
-            log.warn("Company already subscribed: companyId={}, plan={}", command.companyId().value(), command.planCode());
+        if (current.isPresent() && current.get().matches(command.planCode(), command.vehicles())) {
+            log.warn("Company already subscribed: companyId={}, plan={}, vehicles={}",
+                    command.companyId().value(), command.planCode(), command.vehicles());
             return Result.failure(new SubscriptionCommandFailure.AlreadySubscribed());
         }
         current.ifPresent(previous -> {
@@ -40,8 +47,8 @@ public class SubscriptionCommandServiceImpl implements SubscriptionCommandServic
             log.info("Subscription replaced: id={}, plan={}", previous.getId(), previous.getPlanCode());
         });
         var subscription = subscriptionRepository.save(new Subscription(command));
-        log.info("Company subscribed: id={}, companyId={}, plan={}",
-                subscription.getId(), command.companyId().value(), command.planCode());
+        log.info("Company subscribed: id={}, companyId={}, plan={}, vehicles={}",
+                subscription.getId(), command.companyId().value(), command.planCode(), command.vehicles());
         return Result.success(subscription);
     }
 

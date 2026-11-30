@@ -2,6 +2,7 @@ package com.bitmeisters.fleetsafe.platform.subscriptions.interfaces.rest.resourc
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -13,6 +14,12 @@ public record SubscriptionResource(
         UUID companyId,
         @Schema(description = "Plan of the subscription", example = "PREMIUM")
         String planCode,
+        @Schema(description = "Vehicles the subscription covers", example = "15")
+        int vehicles,
+        @Schema(description = "Price per month: the price per vehicle of the plan times the vehicles", example = "225.00")
+        BigDecimal monthlyTotal,
+        @Schema(description = "ISO 4217 code of the price", example = "PEN")
+        String currency,
         @Schema(description = "Status of the subscription", example = "ACTIVE", allowableValues = {"ACTIVE", "CANCELLED"})
         String status,
         @Schema(description = "When the subscription started", example = "2026-12-01T15:30:00Z")

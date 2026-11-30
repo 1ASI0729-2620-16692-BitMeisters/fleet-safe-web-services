@@ -9,12 +9,14 @@ import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobject
 import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobjects.SubscriptionStatus;
 import lombok.Getter;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.UUID;
 
 /**
- * The plan a company is subscribed to. A paid plan renews every month; the free plan does not renew.
+ * The plan a company is subscribed to and the vehicles it covers. A paid plan renews every month;
+ * the free plan does not renew.
  */
 @Getter
 public class Subscription extends AbstractDomainAggregateRoot<Subscription> {
@@ -22,6 +24,7 @@ public class Subscription extends AbstractDomainAggregateRoot<Subscription> {
     private UUID id;
     private CompanyId companyId;
     private PlanCode planCode;
+    private int vehicles;
     private SubscriptionStatus status;
     private Instant startedAt;
     private Instant renewsAt;
@@ -36,6 +39,7 @@ public class Subscription extends AbstractDomainAggregateRoot<Subscription> {
     public Subscription(SubscribeCompanyCommand command) {
         this.companyId = command.companyId();
         this.planCode = command.planCode();
+        this.vehicles = command.vehicles();
         this.subscribedBy = command.subscribedBy();
         this.status = SubscriptionStatus.ACTIVE;
         this.startedAt = Timestamps.now();
@@ -44,13 +48,14 @@ public class Subscription extends AbstractDomainAggregateRoot<Subscription> {
                 : startedAt.atZone(ZoneOffset.UTC).plusMonths(1).toInstant();
     }
 
-    public static Subscription restore(UUID id, CompanyId companyId, PlanCode planCode, SubscriptionStatus status,
-                                       Instant startedAt, Instant renewsAt, Instant cancelledAt, UUID subscribedBy,
-                                       Instant createdAt, Instant updatedAt) {
+    public static Subscription restore(UUID id, CompanyId companyId, PlanCode planCode, int vehicles,
+                                       SubscriptionStatus status, Instant startedAt, Instant renewsAt,
+                                       Instant cancelledAt, UUID subscribedBy, Instant createdAt, Instant updatedAt) {
         var subscription = new Subscription();
         subscription.id = id;
         subscription.companyId = companyId;
         subscription.planCode = planCode;
+        subscription.vehicles = vehicles;
         subscription.status = status;
         subscription.startedAt = startedAt;
         subscription.renewsAt = renewsAt;
@@ -69,8 +74,18 @@ public class Subscription extends AbstractDomainAggregateRoot<Subscription> {
         return this.companyId.equals(companyId);
     }
 
-    public boolean isFor(PlanCode planCode) {
-        return this.planCode == planCode;
+    /**
+     * Whether the subscription already has this plan and covers this number of vehicles.
+     */
+    public boolean matches(PlanCode planCode, int vehicles) {
+        return this.planCode == planCode && this.vehicles == vehicles;
+    }
+
+    /**
+     * Price per month of the subscription: the price per vehicle of its plan times its vehicles.
+     */
+    public BigDecimal getMonthlyTotal() {
+        return PlanCatalog.of(planCode).monthlyTotalFor(vehicles);
     }
 
     /**

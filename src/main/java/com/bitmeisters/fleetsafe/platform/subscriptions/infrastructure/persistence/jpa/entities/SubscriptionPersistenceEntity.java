@@ -30,6 +30,9 @@ public class SubscriptionPersistenceEntity extends AuditableAbstractPersistenceE
     @Enumerated(EnumType.STRING)
     private PlanCode planCode;
 
+    @Column(name = "vehicles", nullable = false)
+    private int vehicles;
+
     @Column(name = "status", nullable = false, length = 20)
     @Enumerated(EnumType.STRING)
     private SubscriptionStatus status;

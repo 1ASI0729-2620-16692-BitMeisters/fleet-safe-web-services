@@ -2,6 +2,7 @@ package com.bitmeisters.fleetsafe.platform.subscriptions.application.commandserv
 
 public sealed interface SubscriptionCommandFailure
         permits SubscriptionCommandFailure.PlanRequiresSalesContact,
+                SubscriptionCommandFailure.VehicleLimitExceeded,
                 SubscriptionCommandFailure.AlreadySubscribed,
                 SubscriptionCommandFailure.NotFound,
                 SubscriptionCommandFailure.AlreadyCancelled {
@@ -12,6 +13,13 @@ public sealed interface SubscriptionCommandFailure
         @Override
         public String messageKey() {
             return "subscription.error.plan-requires-sales-contact";
+        }
+    }
+
+    record VehicleLimitExceeded() implements SubscriptionCommandFailure {
+        @Override
+        public String messageKey() {
+            return "subscription.error.vehicle-limit-exceeded";
         }
     }
 

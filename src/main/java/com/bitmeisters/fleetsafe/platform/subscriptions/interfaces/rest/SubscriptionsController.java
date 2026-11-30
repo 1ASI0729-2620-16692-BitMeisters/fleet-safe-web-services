@@ -55,15 +55,16 @@ public class SubscriptionsController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasRole('ADMINISTRATOR')")
     @Operation(summary = "Subscribe the company to a plan",
-            description = "Roles: ADMINISTRATOR. The company is the one of the token. Subscribing to another plan "
-                    + "cancels the current subscription. ENTERPRISE is agreed with sales and answers 422.")
+            description = "Roles: ADMINISTRATOR. The company is the one of the token. Subscribing to another plan or "
+                    + "number of vehicles cancels the current subscription. More vehicles than the plan covers, or "
+                    + "ENTERPRISE, which is agreed with sales, answer 422.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Company subscribed",
                     content = @Content(schema = @Schema(implementation = SubscriptionResource.class))),
             @ApiResponse(responseCode = "400", description = "Invalid data"),
             @ApiResponse(responseCode = "403", description = "The role does not allow this operation"),
-            @ApiResponse(responseCode = "409", description = "The company is already subscribed to that plan"),
-            @ApiResponse(responseCode = "422", description = "The plan is agreed with sales")})
+            @ApiResponse(responseCode = "409", description = "The company already has that plan for that number of vehicles"),
+            @ApiResponse(responseCode = "422", description = "The plan does not cover that many vehicles, or it is agreed with sales")})
     public ResponseEntity<?> subscribe(@AuthenticationPrincipal UserDetailsImpl principal,
                                        @Valid @RequestBody SubscribeResource resource) {
         var command = SubscribeCompanyCommandFromResourceAssembler.toCommandFromResource(

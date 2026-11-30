@@ -14,6 +14,7 @@ public class ResponseEntityFromSubscriptionCommandResultAssembler {
     private static HttpStatus statusFromFailure(SubscriptionCommandFailure failure) {
         return switch (failure) {
             case SubscriptionCommandFailure.PlanRequiresSalesContact planRequiresSalesContact -> HttpStatus.UNPROCESSABLE_CONTENT;
+            case SubscriptionCommandFailure.VehicleLimitExceeded vehicleLimitExceeded -> HttpStatus.UNPROCESSABLE_CONTENT;
             case SubscriptionCommandFailure.AlreadySubscribed alreadySubscribed -> HttpStatus.CONFLICT;
             case SubscriptionCommandFailure.NotFound notFound -> HttpStatus.NOT_FOUND;
             case SubscriptionCommandFailure.AlreadyCancelled alreadyCancelled -> HttpStatus.CONFLICT;

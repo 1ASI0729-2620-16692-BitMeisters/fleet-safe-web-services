@@ -6,17 +6,19 @@ import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobject
 import java.util.UUID;
 
 /**
- * Subscribes a company to a plan. A company has one active subscription; subscribing to another plan replaces it.
+ * Subscribes a company to a plan. A company has one active subscription; subscribing again replaces it.
  *
  * @param companyId    company that subscribes
  * @param planCode     plan chosen
+ * @param vehicles     vehicles the subscription covers, at least one
  * @param subscribedBy administrator who subscribes the company
  */
-public record SubscribeCompanyCommand(CompanyId companyId, PlanCode planCode, UUID subscribedBy) {
+public record SubscribeCompanyCommand(CompanyId companyId, PlanCode planCode, int vehicles, UUID subscribedBy) {
 
     public SubscribeCompanyCommand {
         if (companyId == null) throw new IllegalArgumentException("subscription.error.company-id.required");
         if (planCode == null) throw new IllegalArgumentException("subscription.error.plan-code.required");
+        if (vehicles < 1) throw new IllegalArgumentException("subscription.error.vehicles.min");
         if (subscribedBy == null) throw new IllegalArgumentException("subscription.error.subscribed-by.required");
     }
 }

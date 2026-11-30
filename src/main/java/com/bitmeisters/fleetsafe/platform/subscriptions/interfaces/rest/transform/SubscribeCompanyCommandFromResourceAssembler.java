@@ -14,6 +14,7 @@ public class SubscribeCompanyCommandFromResourceAssembler {
         return new SubscribeCompanyCommand(
                 new CompanyId(companyId),
                 PlanCode.valueOf(resource.planCode()),
+                resource.vehicles(),
                 administratorId);
     }
 }

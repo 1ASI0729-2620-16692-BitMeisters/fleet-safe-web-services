@@ -15,6 +15,7 @@ public final class SubscriptionPersistenceAssembler {
                 entity.getId(),
                 new CompanyId(entity.getCompanyId()),
                 entity.getPlanCode(),
+                entity.getVehicles(),
                 entity.getStatus(),
                 entity.getStartedAt(),
                 entity.getRenewsAt(),
@@ -33,6 +34,7 @@ public final class SubscriptionPersistenceAssembler {
         }
         entity.setCompanyId(subscription.getCompanyId().value());
         entity.setPlanCode(subscription.getPlanCode());
+        entity.setVehicles(subscription.getVehicles());
         entity.setStatus(subscription.getStatus());
         entity.setStartedAt(subscription.getStartedAt());
         entity.setRenewsAt(subscription.getRenewsAt());
