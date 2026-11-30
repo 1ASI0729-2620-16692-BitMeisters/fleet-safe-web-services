@@ -32,8 +32,9 @@ paths:
       operationId: subscribeCompany
       summary: Subscribe the company to a plan
       description: >-
-        Roles: ADMINISTRATOR. The company is the one of the token. Subscribing to another plan cancels
-        the current subscription. The ENTERPRISE plan is agreed with sales and answers 422.
+        Roles: ADMINISTRATOR. The company is the one of the token. Subscribing to another plan or number
+        of vehicles cancels the current subscription. More vehicles than the plan covers, or the ENTERPRISE
+        plan, which is agreed with sales, answer 422.
       parameters:
         - $ref: './common.yaml#/components/parameters/AcceptLanguage'
       requestBody:
@@ -56,7 +57,7 @@ paths:
         '403':
           $ref: './common.yaml#/components/responses/Forbidden'
         '409':
-          description: The company is already subscribed to that plan.
+          description: The company already has that plan for that number of vehicles.
           content:
             application/problem+json:
               schema:
@@ -65,9 +66,9 @@ paths:
                 type: about:blank
                 title: Conflict
                 status: 409
-                detail: The company is already subscribed to this plan.
+                detail: The company already has this plan for this number of vehicles.
         '422':
-          description: The plan is agreed with sales.
+          description: The plan does not cover that many vehicles, or it is agreed with sales.
           content:
             application/problem+json:
               schema:
@@ -183,10 +184,15 @@ components:
                    VEHICLE_DOCUMENTATION, ADVANCED_FOLLOW_UP, MULTIPLE_FLEETS, GUIDED_ONBOARDING]
     SubscribeResource:
       type: object
-      required: [planCode]
+      required: [planCode, vehicles]
       properties:
         planCode:
           $ref: '#/components/schemas/PlanCode'
+        vehicles:
+          type: integer
+          minimum: 1
+          description: Vehicles the subscription covers, up to the limit of the plan.
+          example: 15
     UpdateSubscriptionResource:
       type: object
       required: [status]
@@ -196,7 +202,7 @@ components:
           enum: [CANCELLED]
     SubscriptionResource:
       type: object
-      required: [id, companyId, planCode, status, startedAt]
+      required: [id, companyId, planCode, vehicles, currency, status, startedAt]
       properties:
         id:
           type: string
@@ -206,6 +212,17 @@ components:
           format: uuid
         planCode:
           $ref: '#/components/schemas/PlanCode'
+        vehicles:
+          type: integer
+          description: Vehicles the subscription covers.
+          example: 15
+        monthlyTotal:
+          type: [number, 'null']
+          description: Price per month, the price per vehicle of the plan times the vehicles.
+          example: 225.00
+        currency:
+          type: string
+          example: PEN
         status:
           type: string
           enum: [ACTIVE, CANCELLED]

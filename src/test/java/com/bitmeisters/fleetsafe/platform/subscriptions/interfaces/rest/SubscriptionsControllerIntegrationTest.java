@@ -60,7 +60,7 @@ class SubscriptionsControllerIntegrationTest {
 
     private String subscribe(String plan) throws Exception {
         var response = mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", administrator)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"%s\"}".formatted(plan)))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"%s\", \"vehicles\": 5}".formatted(plan)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.planCode").value(plan))
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
@@ -89,7 +89,25 @@ class SubscriptionsControllerIntegrationTest {
         mockMvc.perform(get("/api/v1/subscriptions/current").header("Authorization", supervisor))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.planCode").value("PREMIUM"))
+                .andExpect(jsonPath("$.vehicles").value(5))
+                .andExpect(jsonPath("$.monthlyTotal").value(75.00))
+                .andExpect(jsonPath("$.currency").value("PEN"))
                 .andExpect(jsonPath("$.renewsAt").isNotEmpty());
+    }
+
+    @Test
+    void rejectsMoreVehiclesThanThePlanCoversInTheLanguageOfTheRequest() throws Exception {
+        mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", administrator).header("Accept-Language", "es-419")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"FREE\", \"vehicles\": 6}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail").value("El plan no cubre tantos vehículos. Elige menos vehículos o un plan mayor."));
+    }
+
+    @Test
+    void requiresTheNumberOfVehicles() throws Exception {
+        mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", administrator)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"PREMIUM\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -107,14 +125,14 @@ class SubscriptionsControllerIntegrationTest {
         subscribe("PREMIUM");
 
         mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", administrator)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"PREMIUM\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"PREMIUM\", \"vehicles\": 5}"))
                 .andExpect(status().isConflict());
     }
 
     @Test
     void sendsTheEnterprisePlanToSalesInTheLanguageOfTheRequest() throws Exception {
         mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", administrator).header("Accept-Language", "es-419")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"ENTERPRISE\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"ENTERPRISE\", \"vehicles\": 5}"))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail").value("El plan Enterprise se acuerda con ventas. Contacta a ventas para suscribirte."));
     }
@@ -122,14 +140,14 @@ class SubscriptionsControllerIntegrationTest {
     @Test
     void aSupervisorCannotSubscribeTheCompany() throws Exception {
         mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", supervisor)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"PREMIUM\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"PREMIUM\", \"vehicles\": 5}"))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void rejectsAnUnknownPlan() throws Exception {
         mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", administrator)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"GOLD\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"GOLD\", \"vehicles\": 5}"))
                 .andExpect(status().isBadRequest());
     }
 

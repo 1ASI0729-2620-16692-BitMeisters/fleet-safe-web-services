@@ -37,7 +37,31 @@ class SubscriptionCommandServiceImplTest {
     private final UUID administrator = UUID.randomUUID();
 
     private SubscribeCompanyCommand subscribeTo(PlanCode plan) {
-        return new SubscribeCompanyCommand(company, plan, administrator);
+        return subscribeTo(plan, 5);
+    }
+
+    private SubscribeCompanyCommand subscribeTo(PlanCode plan, int vehicles) {
+        return new SubscribeCompanyCommand(company, plan, vehicles, administrator);
+    }
+
+    @Test
+    void rejectsMoreVehiclesThanThePlanCovers() {
+        var result = subscriptionCommandService.handle(subscribeTo(PlanCode.FREE, 6));
+
+        assertThat(result.failure()).get().isInstanceOf(SubscriptionCommandFailure.VehicleLimitExceeded.class);
+        verify(subscriptionRepository, never()).save(any());
+    }
+
+    @Test
+    void replacesTheCurrentSubscriptionWhenTheCompanyChangesItsVehicles() {
+        var current = new Subscription(subscribeTo(PlanCode.PREMIUM, 15));
+        when(subscriptionRepository.findActiveByCompanyId(company)).thenReturn(Optional.of(current));
+        when(subscriptionRepository.save(any(Subscription.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = subscriptionCommandService.handle(subscribeTo(PlanCode.PREMIUM, 30));
+
+        assertThat(result.success()).get().extracting(Subscription::getVehicles).isEqualTo(30);
+        assertThat(current.getStatus()).isEqualTo(SubscriptionStatus.CANCELLED);
     }
 
     @Test
