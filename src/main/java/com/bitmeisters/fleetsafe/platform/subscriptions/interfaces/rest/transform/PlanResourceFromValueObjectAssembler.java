@@ -8,7 +8,7 @@ public class PlanResourceFromValueObjectAssembler {
     public static PlanResource toResourceFromValueObject(Plan plan) {
         return new PlanResource(
                 plan.code().name(),
-                plan.monthlyPrice(),
+                plan.monthlyPricePerVehicle(),
                 plan.currency(),
                 plan.maxVehicles(),
                 plan.selfService(),

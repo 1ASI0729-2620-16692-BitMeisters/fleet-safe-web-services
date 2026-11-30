@@ -9,8 +9,9 @@ paths:
       operationId: getPlans
       summary: List the plans
       description: >-
-        Roles: any authenticated user of the company. Returns the catalog of plans with their price,
-        the vehicles they allow and the features they include. Feature codes are translated by the client.
+        Roles: any authenticated user of the company. Returns the catalog of plans with their price per
+        vehicle and per month, the vehicles they cover at most and the features they include. Feature codes
+        are translated by the client.
       parameters:
         - $ref: './common.yaml#/components/parameters/AcceptLanguage'
       responses:
@@ -159,18 +160,18 @@ components:
       properties:
         code:
           $ref: '#/components/schemas/PlanCode'
-        monthlyPrice:
+        monthlyPricePerVehicle:
           type: [number, 'null']
-          description: Price per month; null while it is to be confirmed or agreed with sales.
-          example: 0.00
+          description: Price of each vehicle per month; null when it is agreed with sales.
+          example: 15.00
         currency:
           type: string
           description: ISO 4217 code of the price.
           example: PEN
         maxVehicles:
           type: [integer, 'null']
-          description: Vehicles the company can register; null while the limit is to be confirmed.
-          example: null
+          description: Vehicles the plan covers at most; null when it has no limit.
+          example: 50
         selfService:
           type: boolean
           description: Whether an administrator can subscribe without contacting sales.
