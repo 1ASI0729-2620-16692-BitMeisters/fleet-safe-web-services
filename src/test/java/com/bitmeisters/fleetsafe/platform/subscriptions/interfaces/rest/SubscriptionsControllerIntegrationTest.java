@@ -75,7 +75,8 @@ class SubscriptionsControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(3))
                 .andExpect(jsonPath("$[1].code").value("PREMIUM"))
-                .andExpect(jsonPath("$[1].monthlyPrice").value(199.00))
+                .andExpect(jsonPath("$[0].monthlyPrice").value(0.00))
+                .andExpect(jsonPath("$[1].monthlyPrice").isEmpty())
                 .andExpect(jsonPath("$[2].selfService").value(false));
     }
 

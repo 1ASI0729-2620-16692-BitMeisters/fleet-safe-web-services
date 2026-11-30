@@ -9,11 +9,11 @@ import java.util.List;
 public record PlanResource(
         @Schema(description = "Identifier of the plan", example = "PREMIUM", allowableValues = {"FREE", "PREMIUM", "ENTERPRISE"})
         String code,
-        @Schema(description = "Price per month; null when it is agreed with sales", example = "199.00")
+        @Schema(description = "Price per month; null while it is to be confirmed or agreed with sales", example = "0.00")
         BigDecimal monthlyPrice,
         @Schema(description = "ISO 4217 code of the price", example = "PEN")
         String currency,
-        @Schema(description = "Vehicles the company can register; null when there is no limit", example = "50")
+        @Schema(description = "Vehicles the company can register; null while the limit is to be confirmed", example = "null")
         Integer maxVehicles,
         @Schema(description = "Whether an administrator can subscribe without contacting sales", example = "true")
         boolean selfService,

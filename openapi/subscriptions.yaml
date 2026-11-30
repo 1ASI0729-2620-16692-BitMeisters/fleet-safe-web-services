@@ -161,16 +161,16 @@ components:
           $ref: '#/components/schemas/PlanCode'
         monthlyPrice:
           type: [number, 'null']
-          description: Price per month; null when it is agreed with sales.
-          example: 199.00
+          description: Price per month; null while it is to be confirmed or agreed with sales.
+          example: 0.00
         currency:
           type: string
           description: ISO 4217 code of the price.
           example: PEN
         maxVehicles:
           type: [integer, 'null']
-          description: Vehicles the company can register; null when there is no limit.
-          example: 50
+          description: Vehicles the company can register; null while the limit is to be confirmed.
+          example: null
         selfService:
           type: boolean
           description: Whether an administrator can subscribe without contacting sales.
