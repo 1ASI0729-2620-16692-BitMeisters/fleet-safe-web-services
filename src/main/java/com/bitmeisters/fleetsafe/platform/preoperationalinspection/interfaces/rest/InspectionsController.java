@@ -36,6 +36,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.context.MessageSource;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -52,6 +53,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
@@ -80,11 +82,19 @@ public class InspectionsController {
     }
 
     @GetMapping
-    @Operation(summary = "List inspections", description = "Roles: FLEET_SUPERVISOR and ADMINISTRATOR see every inspection; DRIVER only sees their own.")
-    public ResponseEntity<?> getInspections(@RequestParam(required = false) UUID vehicleId, Authentication authentication) {
+    @Operation(summary = "List inspections",
+            description = "Roles: FLEET_SUPERVISOR and ADMINISTRATOR see every inspection; DRIVER only sees their own. "
+                    + "The inspections of a vehicle can be narrowed to the period from-to, both included, by the moment they started.")
+    public ResponseEntity<?> getInspections(@RequestParam(required = false) UUID vehicleId,
+                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+                                            Authentication authentication) {
+        if (vehicleId == null && (from != null || to != null)) {
+            return toProblem(HttpStatus.BAD_REQUEST, "inspection.error.period.vehicle-required", messageSource);
+        }
         var inspections = vehicleId == null
                 ? inspectionQueryService.handle(new GetInspectionsQuery())
-                : inspectionQueryService.handle(new GetInspectionsByVehicleIdQuery(new VehicleId(vehicleId)));
+                : inspectionQueryService.handle(new GetInspectionsByVehicleIdQuery(new VehicleId(vehicleId), from, to));
         return ResponseEntity.ok(inspections.stream()
                 .filter(inspection -> !isDriver(authentication) || isPerformedBy(inspection, authentication))
                 .sorted(Comparator.comparing(Inspection::getStartedAt).reversed())

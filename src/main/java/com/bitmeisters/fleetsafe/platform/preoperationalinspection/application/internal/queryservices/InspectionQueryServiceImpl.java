@@ -56,7 +56,9 @@ public class InspectionQueryServiceImpl implements InspectionQueryService {
     @Override
     @Transactional(readOnly = true)
     public List<Inspection> handle(GetInspectionsByVehicleIdQuery query) {
-        var results = inspectionRepository.findAllByVehicleIdOrderByStartedAtDesc(query.vehicleId());
+        var results = query.hasPeriod()
+                ? inspectionRepository.findAllByVehicleIdAndStartedAtBetweenOrderByStartedAtDesc(query.vehicleId(), query.periodStart(), query.periodEnd())
+                : inspectionRepository.findAllByVehicleIdOrderByStartedAtDesc(query.vehicleId());
         log.debug("Retrieved {} inspections for vehicle: vehicleId={}", results.size(), query.vehicleId().value());
         return results;
     }
