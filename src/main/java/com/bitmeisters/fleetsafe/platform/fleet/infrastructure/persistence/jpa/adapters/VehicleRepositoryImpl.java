@@ -27,6 +27,12 @@ public class VehicleRepositoryImpl implements VehicleRepository {
     }
 
     @Override
+    public Optional<Vehicle> findById(VehicleId id) {
+        return vehiclePersistenceRepository.findById(id.value())
+                .map(VehiclePersistenceAssembler::toDomainFromPersistence);
+    }
+
+    @Override
     public Optional<Vehicle> findByIdAndCompanyId(VehicleId id, CompanyId companyId) {
         return vehiclePersistenceRepository.findByIdAndCompanyId(id.value(), companyId.value())
                 .map(VehiclePersistenceAssembler::toDomainFromPersistence);
