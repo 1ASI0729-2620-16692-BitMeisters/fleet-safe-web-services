@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fleet Management shows the operational status that Evaluation gives to a vehicle, also after its block is lifted, so a vehicle that is not enabled cannot be assigned to a driver.
 
 ### Added
+- The inspections of a vehicle can be narrowed to a period, and each one tells how many of its items were conforming, observed and failed.
+- A supervisor or an administrator sees the operational status that the evaluation of each inspection gave to the vehicle.
 - Subscriptions: the catalog of plans (Free, Premium and Enterprise), the subscription of the company to a plan by its administrator, its current subscription and its cancellation. The Enterprise plan is agreed with sales.
 - Plans are priced per vehicle and per month: Free covers up to 5 vehicles at no cost, Premium up to 50 at S/ 15 each, and Enterprise is agreed with sales. A subscription records the vehicles it covers and its monthly total.
 
