@@ -4,6 +4,35 @@ info:
   version: 0.1.0
 paths:
   /evaluations:
+    get:
+      tags: [Evaluation and Authorization]
+      operationId: getEvaluatedInspectionsByVehicle
+      summary: List the evaluations of the inspections of a vehicle
+      description: >-
+        Roles: FLEET_SUPERVISOR, ADMINISTRATOR. The operational status that each evaluated inspection
+        of the vehicle gave to it, newest first. The lifting of a block is not part of it: the status
+        is the one the evaluation issued. Inspections that were not evaluated do not appear.
+      parameters:
+        - $ref: './common.yaml#/components/parameters/AcceptLanguage'
+        - name: vehicleId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Evaluations of the vehicle, newest first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EvaluatedInspectionResource'
+        '401':
+          $ref: './common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: './common.yaml#/components/responses/Forbidden'
     post:
       tags: [Evaluation and Authorization]
       operationId: evaluateInspection
@@ -425,6 +454,28 @@ components:
     RuleImpact:
       type: string
       enum: [NONE, OBSERVED, BLOCKING]
+
+    EvaluatedInspectionResource:
+      type: object
+      required: [inspectionId, evaluationId, status, evaluatedAt]
+      properties:
+        inspectionId:
+          type: string
+          format: uuid
+          examples: [6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d]
+        evaluationId:
+          type: string
+          format: uuid
+          examples: [2b4d6f8a-1c3e-4a5b-9c7d-6e5f4a3b2c1d]
+        status:
+          type: string
+          description: Operational status that the evaluation gave to the vehicle.
+          enum: [ENABLED, OBSERVED, NOT_ENABLED]
+          examples: [OBSERVED]
+        evaluatedAt:
+          type: string
+          format: date-time
+          examples: ['2026-12-01T10:44:00Z']
 
     OperationalAuthorizationResource:
       type: object
