@@ -5,6 +5,7 @@ import com.bitmeisters.fleetsafe.platform.preoperationalinspection.domain.model.
 import com.bitmeisters.fleetsafe.platform.preoperationalinspection.domain.model.entities.InspectionResult;
 import com.bitmeisters.fleetsafe.platform.preoperationalinspection.domain.model.entities.Observation;
 import com.bitmeisters.fleetsafe.platform.preoperationalinspection.domain.model.valueobjects.FileUrl;
+import com.bitmeisters.fleetsafe.platform.preoperationalinspection.domain.model.valueobjects.ResultValue;
 import com.bitmeisters.fleetsafe.platform.preoperationalinspection.interfaces.rest.resources.EvidenceResource;
 import com.bitmeisters.fleetsafe.platform.preoperationalinspection.interfaces.rest.resources.InspectionResource;
 import com.bitmeisters.fleetsafe.platform.preoperationalinspection.interfaces.rest.resources.InspectionResultResource;
@@ -26,7 +27,10 @@ public final class InspectionResourceFromEntityAssembler {
                 inspection.getStatus().name(),
                 inspection.getStartedAt(),
                 inspection.getCompletedAt(),
-                inspection.getResults().stream().map(result -> toResourceFromEntity(result, readUrl)).toList());
+                inspection.getResults().stream().map(result -> toResourceFromEntity(result, readUrl)).toList(),
+                inspection.countResults(ResultValue.OK),
+                inspection.countResults(ResultValue.OBSERVED),
+                inspection.countResults(ResultValue.FAIL));
     }
 
     public static InspectionResultResource toResourceFromEntity(InspectionResult result, Function<FileUrl, String> readUrl) {
