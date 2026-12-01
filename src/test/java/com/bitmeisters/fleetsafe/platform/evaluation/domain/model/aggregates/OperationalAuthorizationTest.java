@@ -3,6 +3,7 @@ package com.bitmeisters.fleetsafe.platform.evaluation.domain.model.aggregates;
 import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.commands.DefineEvaluationRuleCommand;
 import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.commands.EvaluateInspectionCommand;
 import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.commands.LiftBlockCommand;
+import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.events.BlockLiftedEvent;
 import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.valueobjects.AuthorizationStatus;
 import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.valueobjects.InspectionId;
 import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.valueobjects.InspectionItemId;
@@ -44,6 +45,15 @@ class OperationalAuthorizationTest {
         assertThat(lifted.getOverrideReason()).isEqualTo("Urgent delivery");
         assertThat(lifted.getAuthorizedBy()).isEqualTo(supervisor);
         assertThat(lifted.getVehicleId()).isEqualTo(truck);
+    }
+
+    @Test
+    void liftingABlockAnnouncesTheNewStatus() {
+        var blocked = authorizationFor(ResultValue.FAIL);
+
+        var lifted = new OperationalAuthorization(blocked, new LiftBlockCommand(truck, "Urgent delivery", supervisor));
+
+        assertThat(lifted.domainEvents()).containsExactly(new BlockLiftedEvent(truck, AuthorizationStatus.ENABLED));
     }
 
     @Test
