@@ -49,14 +49,14 @@ public sealed interface ReevaluationCommandFailure
     record InspectionNotFound() implements ReevaluationCommandFailure{
         @Override
         public String messageKey(){
-            return "evaluation.reevaluation.error.inspection-not-found";
+            return "evaluation.error.inspection-not-found";
         }
     }
 
     record NothingToEvaluate() implements ReevaluationCommandFailure{
         @Override
         public String messageKey(){
-            return "evaluation.reevaluation.error.nothing-to-evaluate";
+            return "evaluation.error.nothing-to-evaluate";
         }
     }
 }
