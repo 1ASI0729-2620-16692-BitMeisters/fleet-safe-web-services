@@ -16,7 +16,7 @@ public class ExternalIncidentsService {
         this.incidentsContextFacade = incidentsContextFacade;
     }
 
-    public Optional<IncidentCorrection> corrrectionOf(IncidentId incidentId){
+    public Optional<IncidentCorrection> correctionOf(IncidentId incidentId){
         return incidentsContextFacade.fetchIncidentCorrection(incidentId.value())
                 .map(data -> new IncidentCorrection(
                         new IncidentId(data.incidentId()),
