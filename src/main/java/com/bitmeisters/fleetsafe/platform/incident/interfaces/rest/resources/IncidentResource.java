@@ -26,7 +26,8 @@ public record IncidentResource(
         Instant updatedAt,
         List<CorrectiveActionResource> correctiveActions,
         List<RepairResource> repairs,
-        List<IncidentFollowUpResource> followUps
+        List<IncidentFollowUpResource> followUps,
+        List<IncidentStatusChangeResource> statusHistory
 ) {
     public IncidentResource {
         correctiveActions = correctiveActions == null
@@ -40,5 +41,9 @@ public record IncidentResource(
         followUps = followUps == null
                 ? List.of()
                 : List.copyOf(followUps);
+
+        statusHistory = statusHistory == null
+                ? List.of()
+                : List.copyOf(statusHistory);
     }
 }
