@@ -31,12 +31,20 @@ public class IncidentsContextFacadeImpl implements IncidentsContextFacade {
     }
 
     private boolean isCorrected(Incident incident) {
-        if (incident.getStatus() == IncidentStatus.RESOLVED || incident.getStatus() == IncidentStatus.CLOSED) {
-            return true;
+        if (incident.getStatus() != IncidentStatus.RESOLVED
+                && incident.getStatus() != IncidentStatus.CLOSED) {
+            return false;
         }
-        var repairCompleted = incidentQueryService.handle(new GetRepairsByIncidentIdQuery(incident.getId())).stream()
+
+        var repairCompleted = incidentQueryService
+                .handle(new GetRepairsByIncidentIdQuery(incident.getId()))
+                .stream()
                 .anyMatch(repair -> repair.getStatus() == RepairStatus.COMPLETED);
-        return repairCompleted
-                || !incidentQueryService.handle(new GetCorrectiveActionsByIncidentIdQuery(incident.getId())).isEmpty();
+
+        var correctiveActionRegistered = !incidentQueryService
+                .handle(new GetCorrectiveActionsByIncidentIdQuery(incident.getId()))
+                .isEmpty();
+
+        return repairCompleted || correctiveActionRegistered;
     }
 }
