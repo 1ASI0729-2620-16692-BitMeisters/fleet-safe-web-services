@@ -198,4 +198,62 @@ class SubscriptionsControllerIntegrationTest {
         mockMvc.perform(get("/api/v1/subscriptions/current").header("Authorization", supervisor))
                 .andExpect(status().isNotFound());
     }
+    @Test
+    void anAdministratorStartsThePaymentOfAPaidPlan() throws Exception {
+        var order = PaymentOrder.of(new com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobjects.CompanyId(company),
+                PlanCatalog.of(PlanCode.PREMIUM), 15);
+        when(paymentService.create(order)).thenReturn(Optional.of(new Payment("pi_new", "pi_new_secret_abc", order, false)));
+
+        mockMvc.perform(post("/api/v1/subscription-payments").header("Authorization", administrator)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"PREMIUM\", \"vehicles\": 15}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value("pi_new"))
+                .andExpect(jsonPath("$.clientSecret").value("pi_new_secret_abc"))
+                .andExpect(jsonPath("$.amount").value(225.00))
+                .andExpect(jsonPath("$.currency").value("PEN"));
+    }
+
+    @Test
+    void theFreePlanIsNotPaidInTheLanguageOfTheRequest() throws Exception {
+        mockMvc.perform(post("/api/v1/subscription-payments").header("Authorization", administrator).header("Accept-Language", "es-419")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"FREE\", \"vehicles\": 3}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail").value("El plan Free no tiene costo. Suscríbete a él sin pagar."));
+    }
+
+    @Test
+    void aSupervisorCannotPayForAPlan() throws Exception {
+        mockMvc.perform(post("/api/v1/subscription-payments").header("Authorization", supervisor)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"PREMIUM\", \"vehicles\": 5}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void aPaidPlanRequiresItsPaymentInTheLanguageOfTheRequest() throws Exception {
+        mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", administrator).header("Accept-Language", "es-419")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"PREMIUM\", \"vehicles\": 10}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail").value("Paga el primer mes del plan antes de suscribirte a él."));
+    }
+
+    @Test
+    void rejectsAPaymentThatStripeDoesNotConfirm() throws Exception {
+        when(paymentService.isAvailable()).thenReturn(true);
+
+        mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", administrator)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"PREMIUM\", \"vehicles\": 5, \"paymentId\": \"pi_unpaid\"}"))
+                .andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    void aPaymentIsUsedForOneSubscriptionOnly() throws Exception {
+        var id = subscribe("PREMIUM");
+        mockMvc.perform(patch("/api/v1/subscriptions/{id}", id).header("Authorization", administrator)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"CANCELLED\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", administrator)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"PREMIUM\", \"vehicles\": 5, \"paymentId\": \"pi_premium\"}"))
+                .andExpect(status().isConflict());
+    }
 }

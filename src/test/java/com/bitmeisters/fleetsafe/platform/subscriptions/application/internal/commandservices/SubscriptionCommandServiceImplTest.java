@@ -4,6 +4,7 @@ import com.bitmeisters.fleetsafe.platform.subscriptions.application.commandservi
 import com.bitmeisters.fleetsafe.platform.subscriptions.application.internal.outboundservices.payments.PaymentService;
 import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.aggregates.Subscription;
 import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.commands.CancelSubscriptionCommand;
+import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.commands.CreateSubscriptionPaymentCommand;
 import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.commands.SubscribeCompanyCommand;
 import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobjects.CompanyId;
 import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobjects.Payment;
@@ -156,5 +157,112 @@ class SubscriptionCommandServiceImplTest {
         var result = subscriptionCommandService.handle(new CancelSubscriptionCommand(id, company));
 
         assertThat(result.failure()).get().isInstanceOf(SubscriptionCommandFailure.AlreadyCancelled.class);
+    }
+    @Test
+    void startsThePaymentOfTheMonthOfAPaidPlan() {
+        var order = PaymentOrder.of(company, PlanCatalog.of(PlanCode.PREMIUM), 20);
+        when(paymentService.create(order)).thenReturn(Optional.of(new Payment(PAYMENT, "pi_test_secret", order, false)));
+
+        var result = subscriptionCommandService.handle(
+                new CreateSubscriptionPaymentCommand(company, PlanCode.PREMIUM, 20, administrator));
+
+        assertThat(result.success()).get().extracting(Payment::clientSecret).isEqualTo("pi_test_secret");
+    }
+
+    @Test
+    void doesNotChargeTheFreePlan() {
+        var result = subscriptionCommandService.handle(
+                new CreateSubscriptionPaymentCommand(company, PlanCode.FREE, 3, administrator));
+
+        assertThat(result.failure()).get().isInstanceOf(SubscriptionCommandFailure.PaymentNotRequired.class);
+        verify(paymentService, never()).create(any());
+    }
+
+    @Test
+    void doesNotChargeMoreVehiclesThanThePlanCovers() {
+        var result = subscriptionCommandService.handle(
+                new CreateSubscriptionPaymentCommand(company, PlanCode.PREMIUM, 51, administrator));
+
+        assertThat(result.failure()).get().isInstanceOf(SubscriptionCommandFailure.VehicleLimitExceeded.class);
+        verify(paymentService, never()).create(any());
+    }
+
+    @Test
+    void reportsThatPaymentsAreUnavailableWhenStripeDoesNotCreateThePayment() {
+        when(paymentService.create(any())).thenReturn(Optional.empty());
+
+        var result = subscriptionCommandService.handle(
+                new CreateSubscriptionPaymentCommand(company, PlanCode.PREMIUM, 5, administrator));
+
+        assertThat(result.failure()).get().isInstanceOf(SubscriptionCommandFailure.PaymentServiceUnavailable.class);
+    }
+
+    @Test
+    void requiresThePaymentOfAPaidPlan() {
+        var result = subscriptionCommandService.handle(
+                new SubscribeCompanyCommand(company, PlanCode.PREMIUM, 5, administrator));
+
+        assertThat(result.failure()).get().isInstanceOf(SubscriptionCommandFailure.PaymentRequired.class);
+        verify(subscriptionRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectsAPaymentMadeForOtherVehicles() {
+        confirmPayment(PlanCode.PREMIUM, 5);
+
+        var result = subscriptionCommandService.handle(subscribeTo(PlanCode.PREMIUM, 10));
+
+        assertThat(result.failure()).get().isInstanceOf(SubscriptionCommandFailure.PaymentNotConfirmed.class);
+        verify(subscriptionRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectsAPaymentThatWasNotCompleted() {
+        var order = PaymentOrder.of(company, PlanCatalog.of(PlanCode.PREMIUM), 5);
+        when(paymentService.findById(PAYMENT)).thenReturn(Optional.of(new Payment(PAYMENT, null, order, false)));
+
+        var result = subscriptionCommandService.handle(subscribeTo(PlanCode.PREMIUM));
+
+        assertThat(result.failure()).get().isInstanceOf(SubscriptionCommandFailure.PaymentNotConfirmed.class);
+    }
+
+    @Test
+    void rejectsAPaymentAlreadyUsedForASubscription() {
+        when(subscriptionRepository.existsByPaymentId(PAYMENT)).thenReturn(true);
+
+        var result = subscriptionCommandService.handle(subscribeTo(PlanCode.PREMIUM));
+
+        assertThat(result.failure()).get().isInstanceOf(SubscriptionCommandFailure.PaymentAlreadyUsed.class);
+        verify(paymentService, never()).findById(any());
+    }
+
+    @Test
+    void reportsThatPaymentsAreUnavailableWhenStripeIsNotConfigured() {
+        when(paymentService.findById(PAYMENT)).thenReturn(Optional.empty());
+        when(paymentService.isAvailable()).thenReturn(false);
+
+        var result = subscriptionCommandService.handle(subscribeTo(PlanCode.PREMIUM));
+
+        assertThat(result.failure()).get().isInstanceOf(SubscriptionCommandFailure.PaymentServiceUnavailable.class);
+    }
+
+    @Test
+    void keepsThePaymentOfThePaidPlanInTheSubscription() {
+        confirmPayment(PlanCode.PREMIUM, 5);
+        when(subscriptionRepository.save(any(Subscription.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = subscriptionCommandService.handle(subscribeTo(PlanCode.PREMIUM));
+
+        assertThat(result.success()).get().extracting(Subscription::getPaymentId).isEqualTo(PAYMENT);
+    }
+
+    @Test
+    void subscribesToTheFreePlanWithoutPaying() {
+        when(subscriptionRepository.save(any(Subscription.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = subscriptionCommandService.handle(subscribeTo(PlanCode.FREE));
+
+        assertThat(result.success()).get().extracting(Subscription::getPaymentId).isNull();
+        verify(paymentService, never()).findById(any());
     }
 }
