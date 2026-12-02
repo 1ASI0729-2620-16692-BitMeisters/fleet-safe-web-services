@@ -14,6 +14,7 @@ public interface EvaluationRepository {
 
     Optional<Evaluation> findByInspectionId(InspectionId inspectionId);
 
+    Optional<Evaluation> findById(UUID id);
     List<Evaluation> findAllById(Collection<UUID> ids);
 
     Evaluation save(Evaluation evaluation);
