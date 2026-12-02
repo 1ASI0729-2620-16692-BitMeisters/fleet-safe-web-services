@@ -1,6 +1,7 @@
 package com.bitmeisters.fleetsafe.platform.subscriptions.application.internal.commandservices;
 
 import com.bitmeisters.fleetsafe.platform.subscriptions.application.commandservices.SubscriptionCommandFailure;
+import com.bitmeisters.fleetsafe.platform.subscriptions.application.internal.outboundservices.payments.PaymentService;
 import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.aggregates.Subscription;
 import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.commands.CancelSubscriptionCommand;
 import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.commands.SubscribeCompanyCommand;
@@ -29,6 +30,9 @@ class SubscriptionCommandServiceImplTest {
 
     @Mock
     private SubscriptionRepository subscriptionRepository;
+
+    @Mock
+    private PaymentService paymentService;
 
     @InjectMocks
     private SubscriptionCommandServiceImpl subscriptionCommandService;
