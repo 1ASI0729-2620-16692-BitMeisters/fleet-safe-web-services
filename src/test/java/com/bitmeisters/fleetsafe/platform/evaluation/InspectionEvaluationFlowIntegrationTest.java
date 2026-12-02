@@ -146,6 +146,13 @@ class InspectionEvaluationFlowIntegrationTest {
         var time = Instant.now().plusSeconds(60);
 
         mockMvc.perform(
+                        patch("/api/v1/incidents/{id}", incidentId)
+                                .header("Authorization", supervisorToken)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"status\":\"IN_REVIEW\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(
                         post("/api/v1/incidents/{id}/corrective-actions", incidentId)
                                 .header("Authorization", supervisorToken)
                                 .contentType(MediaType.APPLICATION_JSON)
