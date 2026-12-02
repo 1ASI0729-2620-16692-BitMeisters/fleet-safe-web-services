@@ -8,6 +8,11 @@ import com.bitmeisters.fleetsafe.platform.iam.domain.model.valueobjects.CompanyI
 import com.bitmeisters.fleetsafe.platform.iam.domain.model.valueobjects.EmailAddress;
 import com.bitmeisters.fleetsafe.platform.iam.domain.model.valueobjects.PersonName;
 import com.bitmeisters.fleetsafe.platform.iam.domain.model.valueobjects.Role;
+import com.bitmeisters.fleetsafe.platform.subscriptions.application.internal.outboundservices.payments.PaymentService;
+import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobjects.Payment;
+import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobjects.PaymentOrder;
+import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobjects.PlanCatalog;
+import com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobjects.PlanCode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,11 +20,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -40,6 +48,9 @@ class SubscriptionsControllerIntegrationTest {
     @Autowired
     private TokenService tokenService;
 
+    @MockitoBean
+    private PaymentService paymentService;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final UUID company = UUID.randomUUID();
     private String administrator;
@@ -56,11 +67,15 @@ class SubscriptionsControllerIntegrationTest {
     void signIn() {
         administrator = bearer(Role.ADMINISTRATOR, company);
         supervisor = bearer(Role.FLEET_SUPERVISOR, company);
+        var premium = PaymentOrder.of(new com.bitmeisters.fleetsafe.platform.subscriptions.domain.model.valueobjects.CompanyId(company),
+                PlanCatalog.of(PlanCode.PREMIUM), 5);
+        when(paymentService.findById("pi_premium")).thenReturn(Optional.of(new Payment("pi_premium", null, premium, true)));
     }
 
     private String subscribe(String plan) throws Exception {
         var response = mockMvc.perform(post("/api/v1/subscriptions").header("Authorization", administrator)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"%s\", \"vehicles\": 5}".formatted(plan)))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"planCode\": \"%s\", \"vehicles\": 5%s}".formatted(plan,
+                                "FREE".equals(plan) ? "" : ", \"paymentId\": \"pi_premium\"")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.planCode").value(plan))
                 .andExpect(jsonPath("$.status").value("ACTIVE"))

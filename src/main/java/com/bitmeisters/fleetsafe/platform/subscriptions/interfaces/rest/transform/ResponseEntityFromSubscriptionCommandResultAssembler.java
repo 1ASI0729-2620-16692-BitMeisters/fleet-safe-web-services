@@ -23,6 +23,9 @@ public class ResponseEntityFromSubscriptionCommandResultAssembler {
             case SubscriptionCommandFailure.AlreadyCancelled alreadyCancelled -> HttpStatus.CONFLICT;
             case SubscriptionCommandFailure.PaymentNotRequired paymentNotRequired -> HttpStatus.UNPROCESSABLE_CONTENT;
             case SubscriptionCommandFailure.PaymentServiceUnavailable paymentServiceUnavailable -> HttpStatus.SERVICE_UNAVAILABLE;
+            case SubscriptionCommandFailure.PaymentRequired paymentRequired -> HttpStatus.UNPROCESSABLE_CONTENT;
+            case SubscriptionCommandFailure.PaymentNotConfirmed paymentNotConfirmed -> HttpStatus.UNPROCESSABLE_CONTENT;
+            case SubscriptionCommandFailure.PaymentAlreadyUsed paymentAlreadyUsed -> HttpStatus.CONFLICT;
         };
     }
 

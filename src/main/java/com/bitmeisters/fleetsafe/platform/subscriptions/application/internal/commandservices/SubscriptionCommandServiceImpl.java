@@ -59,6 +59,33 @@ public class SubscriptionCommandServiceImpl implements SubscriptionCommandServic
                 .isPresent();
     }
 
+    /**
+     * Checks with the payment gateway that the first month of a paid plan was paid for exactly this company,
+     * plan and vehicles, and that the payment was not used before.
+     */
+    private Optional<SubscriptionCommandFailure> checkPayment(SubscribeCompanyCommand command, Plan plan) {
+        var companyId = command.companyId().value();
+        if (command.paymentId() == null) {
+            log.warn("Payment required: companyId={}, plan={}", companyId, plan.code());
+            return Optional.of(new SubscriptionCommandFailure.PaymentRequired());
+        }
+        if (subscriptionRepository.existsByPaymentId(command.paymentId())) {
+            log.warn("Payment already used: companyId={}, paymentId={}", companyId, command.paymentId());
+            return Optional.of(new SubscriptionCommandFailure.PaymentAlreadyUsed());
+        }
+        var payment = paymentService.findById(command.paymentId());
+        if (payment.isEmpty() && !paymentService.isAvailable()) {
+            log.warn("Payment service unavailable: companyId={}", companyId);
+            return Optional.of(new SubscriptionCommandFailure.PaymentServiceUnavailable());
+        }
+        var expected = PaymentOrder.of(command.companyId(), plan, command.vehicles());
+        if (payment.isEmpty() || !payment.get().confirms(expected)) {
+            log.warn("Payment not confirmed: companyId={}, paymentId={}", companyId, command.paymentId());
+            return Optional.of(new SubscriptionCommandFailure.PaymentNotConfirmed());
+        }
+        return Optional.empty();
+    }
+
     @Override
     public Result<Payment, SubscriptionCommandFailure> handle(CreateSubscriptionPaymentCommand command) {
         var plan = PlanCatalog.of(command.planCode());
@@ -83,6 +110,7 @@ public class SubscriptionCommandServiceImpl implements SubscriptionCommandServic
     public Result<Subscription, SubscriptionCommandFailure> handle(SubscribeCompanyCommand command) {
         var plan = PlanCatalog.of(command.planCode());
         var failure = checkPlan(command.companyId(), plan, command.vehicles());
+        if (failure.isEmpty() && !plan.isFree()) failure = checkPayment(command, plan);
         if (failure.isPresent()) return Result.failure(failure.get());
         subscriptionRepository.findActiveByCompanyId(command.companyId()).ifPresent(previous -> {
             previous.cancel();

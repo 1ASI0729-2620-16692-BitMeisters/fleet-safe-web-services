@@ -7,7 +7,10 @@ public sealed interface SubscriptionCommandFailure
                 SubscriptionCommandFailure.NotFound,
                 SubscriptionCommandFailure.AlreadyCancelled,
                 SubscriptionCommandFailure.PaymentNotRequired,
-                SubscriptionCommandFailure.PaymentServiceUnavailable {
+                SubscriptionCommandFailure.PaymentServiceUnavailable,
+                SubscriptionCommandFailure.PaymentRequired,
+                SubscriptionCommandFailure.PaymentNotConfirmed,
+                SubscriptionCommandFailure.PaymentAlreadyUsed {
 
     String messageKey();
 
@@ -57,6 +60,27 @@ public sealed interface SubscriptionCommandFailure
         @Override
         public String messageKey() {
             return "subscription.error.payment-service-unavailable";
+        }
+    }
+
+    record PaymentRequired() implements SubscriptionCommandFailure {
+        @Override
+        public String messageKey() {
+            return "subscription.error.payment-required";
+        }
+    }
+
+    record PaymentNotConfirmed() implements SubscriptionCommandFailure {
+        @Override
+        public String messageKey() {
+            return "subscription.error.payment-not-confirmed";
+        }
+    }
+
+    record PaymentAlreadyUsed() implements SubscriptionCommandFailure {
+        @Override
+        public String messageKey() {
+            return "subscription.error.payment-already-used";
         }
     }
 }

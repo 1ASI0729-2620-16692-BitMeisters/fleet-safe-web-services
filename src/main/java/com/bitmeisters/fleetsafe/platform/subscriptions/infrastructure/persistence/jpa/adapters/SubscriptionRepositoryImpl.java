@@ -38,6 +38,11 @@ public class SubscriptionRepositoryImpl implements SubscriptionRepository {
     }
 
     @Override
+    public boolean existsByPaymentId(String paymentId) {
+        return subscriptionPersistenceRepository.existsByPaymentId(paymentId);
+    }
+
+    @Override
     public Subscription save(Subscription subscription) {
         var saved = subscriptionPersistenceRepository.save(
                 SubscriptionPersistenceAssembler.toPersistenceFromDomain(subscription));
