@@ -5,7 +5,12 @@ public sealed interface SubscriptionCommandFailure
                 SubscriptionCommandFailure.VehicleLimitExceeded,
                 SubscriptionCommandFailure.AlreadySubscribed,
                 SubscriptionCommandFailure.NotFound,
-                SubscriptionCommandFailure.AlreadyCancelled {
+                SubscriptionCommandFailure.AlreadyCancelled,
+                SubscriptionCommandFailure.PaymentNotRequired,
+                SubscriptionCommandFailure.PaymentServiceUnavailable,
+                SubscriptionCommandFailure.PaymentRequired,
+                SubscriptionCommandFailure.PaymentNotConfirmed,
+                SubscriptionCommandFailure.PaymentAlreadyUsed {
 
     String messageKey();
 
@@ -41,6 +46,41 @@ public sealed interface SubscriptionCommandFailure
         @Override
         public String messageKey() {
             return "subscription.error.already-cancelled";
+        }
+    }
+
+    record PaymentNotRequired() implements SubscriptionCommandFailure {
+        @Override
+        public String messageKey() {
+            return "subscription.error.payment-not-required";
+        }
+    }
+
+    record PaymentServiceUnavailable() implements SubscriptionCommandFailure {
+        @Override
+        public String messageKey() {
+            return "subscription.error.payment-service-unavailable";
+        }
+    }
+
+    record PaymentRequired() implements SubscriptionCommandFailure {
+        @Override
+        public String messageKey() {
+            return "subscription.error.payment-required";
+        }
+    }
+
+    record PaymentNotConfirmed() implements SubscriptionCommandFailure {
+        @Override
+        public String messageKey() {
+            return "subscription.error.payment-not-confirmed";
+        }
+    }
+
+    record PaymentAlreadyUsed() implements SubscriptionCommandFailure {
+        @Override
+        public String messageKey() {
+            return "subscription.error.payment-already-used";
         }
     }
 }
