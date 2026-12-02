@@ -61,6 +61,7 @@ falls back to local defaults. The `prod` profile, active in the Docker image, ha
 | `RESEND_API_KEY` | API key of [Resend](https://resend.com), the external service that sends the email of a newly opened account. Without it no email is sent | none |
 | `RESEND_FROM` | sender of the emails | `FleetSafe <onboarding@resend.dev>` |
 | `RESEND_RECIPIENT_OVERRIDE` | address that receives every email instead of its recipient. Resend only delivers to the owner of the account until a domain is verified, so set it to that address | none |
+| `STRIPE_SECRET_KEY` | secret key of [Stripe](https://stripe.com), the external payment service that charges the first month of a paid plan. Use a test key (`sk_test_...`) so that no real money moves. Without it, paying for a plan answers 503 and only the free plan can be subscribed | none |
 
 The API documentation is served at `/swagger-ui/index.html` and `/v3/api-docs`.
 

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Subscriptions: the administrator pays the first month of the Premium plan with a card through Stripe, in test mode, before the company is subscribed. The platform checks with Stripe that the payment succeeded for that plan and number of vehicles, and each payment subscribes the company once. The free plan is still subscribed without paying.
+
 ## [0.5.0] - 2026-12-01
 
 ### Changed
