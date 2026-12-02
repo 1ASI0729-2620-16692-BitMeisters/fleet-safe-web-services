@@ -20,6 +20,7 @@ public class ResponseEntityFromReevaluationCommandResultAssembler {
             case ReevaluationCommandFailure.IncidentNotOfVehicle wrongVehicle -> HttpStatus.CONFLICT;
             case ReevaluationCommandFailure.IncidentStillOpen stillOpen -> HttpStatus.CONFLICT;
             case ReevaluationCommandFailure.NothingToEvaluate nothingToEvaluate -> HttpStatus.UNPROCESSABLE_CONTENT;
+            case ReevaluationCommandFailure.CorrectionPending correctionPending -> HttpStatus.CONFLICT;
         };
     }
 

@@ -59,9 +59,14 @@ public class ReevaluationCommandServiceImpl implements ReevaluationCommandServic
                     command.incidentId().value(), command.vehicleId().value());
             return Result.failure(new ReevaluationCommandFailure.IncidentNotOfVehicle());
         }
-        if (!correction.get().completed()) {
+        if (correction.get().incidentOpen()) {
             log.warn("Incident still open: incidentId={}", command.incidentId().value());
             return Result.failure(new ReevaluationCommandFailure.IncidentStillOpen());
+        }
+
+        if (!correction.get().completed()) {
+            log.warn("Incident correction is pending: incidentId={}", command.incidentId().value());
+            return Result.failure(new ReevaluationCommandFailure.CorrectionPending());
         }
         var previous = evaluationRepository.findById(current.get().getEvaluationId());
         if (previous.isEmpty()) {

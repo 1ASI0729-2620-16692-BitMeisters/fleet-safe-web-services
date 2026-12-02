@@ -7,7 +7,8 @@ public sealed interface ReevaluationCommandFailure
         ReevaluationCommandFailure.IncidentNotOfVehicle,
         ReevaluationCommandFailure.IncidentStillOpen,
         ReevaluationCommandFailure.InspectionNotFound,
-        ReevaluationCommandFailure.NothingToEvaluate{
+        ReevaluationCommandFailure.NothingToEvaluate,
+        ReevaluationCommandFailure.CorrectionPending{
 
     String messageKey();
 
@@ -43,6 +44,13 @@ public sealed interface ReevaluationCommandFailure
         @Override
         public String messageKey(){
             return "evaluation.reevaluation.error.incident-still-open";
+        }
+    }
+
+    record CorrectionPending() implements ReevaluationCommandFailure {
+        @Override
+        public String messageKey() {
+            return "evaluation.reevaluation.error.correction-pending";
         }
     }
 

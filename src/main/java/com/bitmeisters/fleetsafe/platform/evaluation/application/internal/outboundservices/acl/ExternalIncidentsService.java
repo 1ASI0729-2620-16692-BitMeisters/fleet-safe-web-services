@@ -21,6 +21,7 @@ public class ExternalIncidentsService {
                 .map(data -> new IncidentCorrection(
                         new IncidentId(data.incidentId()),
                         new VehicleId(data.vehicleId()),
+                        data.incidentOpen(),
                         data.correctionCompleted()));
     }
 }

@@ -27,14 +27,14 @@ public class IncidentsContextFacadeImpl implements IncidentsContextFacade {
     public Optional<IncidentCorrectionData> fetchIncidentCorrection(UUID incidentId) {
         return incidentQueryService.handle(new GetIncidentByIdQuery(incidentId))
                 .map(incident -> new IncidentCorrectionData(
-                        incident.getId(), incident.getVehicleId(), isCorrected(incident)));
+                        incident.getId(),
+                        incident.getVehicleId(),
+                        incident.getStatus() != IncidentStatus.RESOLVED
+                                && incident.getStatus() != IncidentStatus.CLOSED,
+                        isCorrected(incident)));
     }
 
     private boolean isCorrected(Incident incident) {
-        if (incident.getStatus() != IncidentStatus.RESOLVED
-                && incident.getStatus() != IncidentStatus.CLOSED) {
-            return false;
-        }
 
         var repairCompleted = incidentQueryService
                 .handle(new GetRepairsByIncidentIdQuery(incident.getId()))
