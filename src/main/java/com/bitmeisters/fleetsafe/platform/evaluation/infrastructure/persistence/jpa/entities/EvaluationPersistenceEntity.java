@@ -22,7 +22,7 @@ import java.util.UUID;
 @NoArgsConstructor
 public class EvaluationPersistenceEntity extends AuditableAbstractPersistenceEntity {
 
-    @Column(name = "inspection_id", nullable = false, unique = true)
+    @Column(name = "inspection_id", nullable = false)
     private UUID inspectionId;
 
     @Column(name = "evaluated_at", nullable = false)

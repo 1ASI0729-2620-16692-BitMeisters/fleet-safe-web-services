@@ -9,6 +9,7 @@ import com.bitmeisters.fleetsafe.platform.shared.infrastructure.events.DomainEve
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class EvaluationRepositoryImpl implements EvaluationRepository {
@@ -29,7 +30,13 @@ public class EvaluationRepositoryImpl implements EvaluationRepository {
 
     @Override
     public Optional<Evaluation> findByInspectionId(InspectionId inspectionId) {
-        return evaluationPersistenceRepository.findByInspectionId(inspectionId.value())
+        return evaluationPersistenceRepository.findFirstByInspectionIdOrderByEvaluatedAtDesc(inspectionId.value())
+                .map(EvaluationPersistenceAssembler::toDomainFromPersistence);
+    }
+
+    @Override
+    public Optional<Evaluation> findById(UUID id){
+        return evaluationPersistenceRepository.findById(id)
                 .map(EvaluationPersistenceAssembler::toDomainFromPersistence);
     }
 
