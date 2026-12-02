@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- An incident is resolved only after it was reviewed: it goes from registered to under review and then to resolved, and any other change is answered with a translated message.
+
+### Added
+- Each change of status of an incident records who made it and when, and the incident lists them in its status history.
+
 ## [0.5.0] - 2026-12-01
 
 ### Changed
