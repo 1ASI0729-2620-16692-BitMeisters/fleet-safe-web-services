@@ -11,6 +11,8 @@ import java.util.Optional;
 
 public interface VehicleRepository {
 
+    Optional<Vehicle> findById(VehicleId id);
+
     Optional<Vehicle> findByIdAndCompanyId(VehicleId id, CompanyId companyId);
 
     List<Vehicle> findAllByCompanyId(CompanyId companyId);

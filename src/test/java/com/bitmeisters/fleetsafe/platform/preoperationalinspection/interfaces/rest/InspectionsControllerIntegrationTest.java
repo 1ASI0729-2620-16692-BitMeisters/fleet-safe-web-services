@@ -28,6 +28,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -110,9 +112,10 @@ class InspectionsControllerIntegrationTest {
     }
 
     private String addObservation(String inspectionId, String resultId) throws Exception {
-        var response = mockMvc.perform(post("/api/v1/inspections/{id}/results/{resultId}/observations", inspectionId, resultId)
+        var response = mockMvc.perform(post("/api/v1/inspections/{id}/observations", inspectionId)
                         .header("Authorization", driverToken)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"description\": \"The pedal feels soft.\"}"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"resultId\": \"" + resultId + "\", \"description\": \"The pedal feels soft.\"}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(response, "$.id");
@@ -124,8 +127,8 @@ class InspectionsControllerIntegrationTest {
         var resultId = registerObservedBrakes(inspectionId);
         var observationId = addObservation(inspectionId, resultId);
 
-        mockMvc.perform(multipart("/api/v1/inspections/{id}/results/{resultId}/observations/{observationId}/evidences",
-                        inspectionId, resultId, observationId)
+        mockMvc.perform(multipart("/api/v1/inspections/{id}/evidences", inspectionId)
+                        .param("observationId", observationId)
                         .file(new MockMultipartFile("file", "brakes.png", "image/png", new byte[] {1, 2, 3}))
                         .header("Authorization", driverToken))
                 .andExpect(status().isCreated())
@@ -153,14 +156,63 @@ class InspectionsControllerIntegrationTest {
     }
 
     @Test
+    void narrowsTheInspectionsOfAVehicleToAPeriod() throws Exception {
+        var inspectionId = startInspection();
+        var now = Instant.now();
+
+        mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken).param("vehicleId", vehicleId.toString())
+                        .param("from", now.minus(1, ChronoUnit.HOURS).toString()).param("to", now.plus(1, ChronoUnit.HOURS).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id").value(hasItem(inspectionId)));
+        mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken).param("vehicleId", vehicleId.toString())
+                        .param("from", now.plus(1, ChronoUnit.HOURS).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+        mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken).param("vehicleId", vehicleId.toString())
+                        .param("to", now.minus(1, ChronoUnit.HOURS).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void rejectsAPeriodThatStartsAfterItEnds() throws Exception {
+        var now = Instant.now();
+
+        mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken).param("vehicleId", vehicleId.toString())
+                        .param("from", now.plus(1, ChronoUnit.HOURS).toString()).param("to", now.minus(1, ChronoUnit.HOURS).toString()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("The start of the period cannot be after its end."));
+    }
+
+    @Test
+    void rejectsAPeriodWithoutAVehicle() throws Exception {
+        mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken)
+                        .param("from", Instant.now().minus(1, ChronoUnit.HOURS).toString()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("A period of inspections needs the vehicle."));
+    }
+
+    @Test
+    void countsTheItemsOfAnInspectionByResult() throws Exception {
+        var inspectionId = startInspection();
+        registerObservedBrakes(inspectionId);
+
+        mockMvc.perform(get("/api/v1/inspections/{id}", inspectionId).header("Authorization", supervisorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.okCount").value(0))
+                .andExpect(jsonPath("$.observedCount").value(1))
+                .andExpect(jsonPath("$.failedCount").value(0));
+    }
+
+    @Test
     void answersServiceUnavailableWhenThePhotoCannotBeStored() throws Exception {
         when(evidenceStorageService.store(eq("image/png"), any())).thenReturn(Optional.empty());
         var inspectionId = startInspection();
         var resultId = registerObservedBrakes(inspectionId);
         var observationId = addObservation(inspectionId, resultId);
 
-        mockMvc.perform(multipart("/api/v1/inspections/{id}/results/{resultId}/observations/{observationId}/evidences",
-                        inspectionId, resultId, observationId)
+        mockMvc.perform(multipart("/api/v1/inspections/{id}/evidences", inspectionId)
+                        .param("observationId", observationId)
                         .file(new MockMultipartFile("file", "brakes.png", "image/png", new byte[] {1}))
                         .header("Authorization", driverToken))
                 .andExpect(status().isServiceUnavailable())
@@ -173,8 +225,8 @@ class InspectionsControllerIntegrationTest {
         var resultId = registerObservedBrakes(inspectionId);
         var observationId = addObservation(inspectionId, resultId);
 
-        mockMvc.perform(multipart("/api/v1/inspections/{id}/results/{resultId}/observations/{observationId}/evidences",
-                        inspectionId, resultId, observationId)
+        mockMvc.perform(multipart("/api/v1/inspections/{id}/evidences", inspectionId)
+                        .param("observationId", observationId)
                         .file(new MockMultipartFile("file", "notes.pdf", "application/pdf", new byte[] {1}))
                         .header("Authorization", driverToken))
                 .andExpect(status().isBadRequest());

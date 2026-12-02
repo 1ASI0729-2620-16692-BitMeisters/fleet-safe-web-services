@@ -72,6 +72,13 @@ public class Vehicle extends AbstractDomainAggregateRoot<Vehicle> {
         return vehicle;
     }
 
+    /**
+     * Takes the status that the latest operational authorization gave to the vehicle.
+     */
+    public void reflectOperationalStatus(VehicleStatus status) {
+        this.currentStatus = status;
+    }
+
     public void update(UpdateVehicleCommand command) {
         this.brand = command.brand();
         this.model = command.model();

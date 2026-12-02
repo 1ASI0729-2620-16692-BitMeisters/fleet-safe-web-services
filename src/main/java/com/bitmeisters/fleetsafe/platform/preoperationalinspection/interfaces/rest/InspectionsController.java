@@ -36,6 +36,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.context.MessageSource;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -52,6 +53,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
@@ -80,11 +82,19 @@ public class InspectionsController {
     }
 
     @GetMapping
-    @Operation(summary = "List inspections", description = "Roles: FLEET_SUPERVISOR and ADMINISTRATOR see every inspection; DRIVER only sees their own.")
-    public ResponseEntity<?> getInspections(@RequestParam(required = false) UUID vehicleId, Authentication authentication) {
+    @Operation(summary = "List inspections",
+            description = "Roles: FLEET_SUPERVISOR and ADMINISTRATOR see every inspection; DRIVER only sees their own. "
+                    + "The inspections of a vehicle can be narrowed to the period from-to, both included, by the moment they started.")
+    public ResponseEntity<?> getInspections(@RequestParam(required = false) UUID vehicleId,
+                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+                                            Authentication authentication) {
+        if (vehicleId == null && (from != null || to != null)) {
+            return toProblem(HttpStatus.BAD_REQUEST, "inspection.error.period.vehicle-required", messageSource);
+        }
         var inspections = vehicleId == null
                 ? inspectionQueryService.handle(new GetInspectionsQuery())
-                : inspectionQueryService.handle(new GetInspectionsByVehicleIdQuery(new VehicleId(vehicleId)));
+                : inspectionQueryService.handle(new GetInspectionsByVehicleIdQuery(new VehicleId(vehicleId), from, to));
         return ResponseEntity.ok(inspections.stream()
                 .filter(inspection -> !isDriver(authentication) || isPerformedBy(inspection, authentication))
                 .sorted(Comparator.comparing(Inspection::getStartedAt).reversed())
@@ -146,13 +156,14 @@ public class InspectionsController {
                 inspection -> resultResource(findResult(inspection, resultId)), messageSource, HttpStatus.OK);
     }
 
-    @PostMapping("/{id}/results/{resultId}/observations")
+    @PostMapping("/{id}/observations")
     @PreAuthorize("hasAnyRole('DRIVER', 'FLEET_SUPERVISOR')")
     @Operation(summary = "Add an observation to a result",
             description = "Roles: the DRIVER who performed the inspection, or a FLEET_SUPERVISOR, while it is IN_PROGRESS.")
-    public ResponseEntity<?> addObservation(@PathVariable UUID id, @PathVariable UUID resultId,
-                                            @Valid @RequestBody AddObservationResource resource, Authentication authentication) {
+    public ResponseEntity<?> addObservation(@PathVariable UUID id, @Valid @RequestBody AddObservationResource resource,
+                                            Authentication authentication) {
         if (accessibleInspection(id, authentication, true).isEmpty()) return deniedOrMissing(id);
+        var resultId = resource.resultId();
         var command = new AddObservationCommand(new InspectionId(id), new InspectionResultId(resultId),
                 new ObservationDescription(resource.description()), userId(authentication));
         return toResponseEntityFromResult(inspectionCommandService.handle(command),
@@ -161,14 +172,21 @@ public class InspectionsController {
                 messageSource, HttpStatus.CREATED);
     }
 
-    @PostMapping(value = "/{id}/results/{resultId}/observations/{observationId}/evidences",
+    @PostMapping(value = "/{id}/evidences",
             consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('DRIVER')")
     @Operation(summary = "Attach a photo as evidence of an observation",
-            description = "Roles: the DRIVER who performed the inspection, while it is IN_PROGRESS. JPEG or PNG, up to 5 MB.")
-    public ResponseEntity<?> attachEvidence(@PathVariable UUID id, @PathVariable UUID resultId, @PathVariable UUID observationId,
+            description = "Roles: the DRIVER who performed the inspection, while it is IN_PROGRESS. JPEG or PNG, up to 5 MB, with the observation it documents.")
+    public ResponseEntity<?> attachEvidence(@PathVariable UUID id, @RequestParam UUID observationId,
                                             @RequestPart("file") MultipartFile file, Authentication authentication) throws IOException {
-        if (accessibleInspection(id, authentication, true).isEmpty()) return deniedOrMissing(id);
+        var accessible = accessibleInspection(id, authentication, true);
+        if (accessible.isEmpty()) return deniedOrMissing(id);
+        var observation = new ObservationId(observationId);
+        var owner = accessible.get().getResults().stream()
+                .filter(result -> result.getObservations().stream().anyMatch(candidate -> observation.equals(candidate.getId())))
+                .findFirst();
+        if (owner.isEmpty()) return toProblem(HttpStatus.NOT_FOUND, "inspection.error.observation-not-found", messageSource);
+        var resultId = owner.get().getId().value();
         var mediaType = MediaType.fromString(String.valueOf(file.getContentType()));
         var fileUrl = evidenceStorageService.store(mediaType.getValue(), file.getBytes());
         if (fileUrl.isEmpty()) return toProblem(HttpStatus.SERVICE_UNAVAILABLE, "inspection.evidence.error.storage-unavailable", messageSource);

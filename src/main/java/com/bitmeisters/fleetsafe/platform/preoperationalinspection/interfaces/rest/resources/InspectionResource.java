@@ -15,4 +15,7 @@ public record InspectionResource(
         @Schema(description = "Status of the inspection", allowableValues = {"IN_PROGRESS", "COMPLETED"}) String status,
         @Schema(description = "Moment it started") Instant startedAt,
         @Schema(description = "Moment it was completed") Instant completedAt,
-        @Schema(description = "Results registered so far") List<InspectionResultResource> results) {}
+        @Schema(description = "Results registered so far") List<InspectionResultResource> results,
+        @Schema(description = "Items registered as OK") int okCount,
+        @Schema(description = "Items registered as OBSERVED") int observedCount,
+        @Schema(description = "Items registered as FAIL") int failedCount) {}

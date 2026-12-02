@@ -11,6 +11,7 @@ import com.bitmeisters.fleetsafe.platform.preoperationalinspection.infrastructur
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,6 +62,13 @@ public class InspectionRepositoryImpl implements InspectionRepository {
     @Override
     public List<Inspection> findAllByVehicleIdOrderByStartedAtDesc(VehicleId vehicleId) {
         return inspectionPersistenceRepository.findAllByVehicleIdOrderByStartedAtDesc(vehicleId.value()).stream()
+                .map(InspectionPersistenceAssembler::toDomainFromPersistence)
+                .toList();
+    }
+
+    @Override
+    public List<Inspection> findAllByVehicleIdAndStartedAtBetweenOrderByStartedAtDesc(VehicleId vehicleId, Instant from, Instant to) {
+        return inspectionPersistenceRepository.findAllByVehicleIdAndStartedAtBetweenOrderByStartedAtDesc(vehicleId.value(), from, to).stream()
                 .map(InspectionPersistenceAssembler::toDomainFromPersistence)
                 .toList();
     }

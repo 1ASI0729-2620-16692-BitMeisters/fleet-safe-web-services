@@ -3,6 +3,7 @@ package com.bitmeisters.fleetsafe.platform.evaluation.domain.model.aggregates;
 import com.bitmeisters.fleetsafe.platform.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
 import com.bitmeisters.fleetsafe.platform.shared.domain.model.valueobjects.Timestamps;
 import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.commands.LiftBlockCommand;
+import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.events.BlockLiftedEvent;
 import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.events.InspectionEvaluatedEvent;
 import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.valueobjects.AuthorizationStatus;
 import com.bitmeisters.fleetsafe.platform.evaluation.domain.model.valueobjects.VehicleId;
@@ -50,6 +51,7 @@ public class OperationalAuthorization extends AbstractDomainAggregateRoot<Operat
         this.overrideReason = command.reason();
         this.authorizedBy = command.authorizedBy();
         this.authorizedAt = Timestamps.now();
+        registerDomainEvent(new BlockLiftedEvent(vehicleId, status));
     }
 
     public static OperationalAuthorization restore(UUID id, UUID evaluationId, VehicleId vehicleId, AuthorizationStatus status,

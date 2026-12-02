@@ -40,7 +40,8 @@ paths:
       summary: List inspections
       description: >-
         Roles: FLEET_SUPERVISOR and ADMINISTRATOR see every inspection; DRIVER only sees their own.
-        Newest first.
+        Newest first. The inspections of a vehicle can be narrowed to a period with from and to,
+        which are compared with the moment each inspection started.
       parameters:
         - $ref: './common.yaml#/components/parameters/AcceptLanguage'
         - name: vehicleId
@@ -48,6 +49,20 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: from
+          in: query
+          description: Start of the period, included. Needs vehicleId. Without it the period has no lower limit.
+          schema:
+            type: string
+            format: date-time
+            examples: ['2026-12-01T05:00:00Z']
+        - name: to
+          in: query
+          description: End of the period, included. Needs vehicleId. Without it the period has no upper limit.
+          schema:
+            type: string
+            format: date-time
+            examples: ['2026-12-02T04:59:59Z']
       responses:
         '200':
           description: Inspections, newest first.
@@ -57,6 +72,17 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/InspectionResource'
+        '400':
+          description: The period starts after it ends, or it is sent without a vehicle.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common.yaml#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: The start of the period cannot be after its end.
         '401':
           $ref: './common.yaml#/components/responses/Unauthorized'
     post:
@@ -232,10 +258,9 @@ paths:
         '409':
           $ref: './common.yaml#/components/responses/Conflict'
 
-  /inspections/{id}/results/{resultId}/observations:
+  /inspections/{id}/observations:
     parameters:
       - $ref: './common.yaml#/components/parameters/Id'
-      - $ref: '#/components/parameters/ResultId'
     post:
       tags: [Pre-Operational Inspection]
       operationId: addObservation
@@ -273,11 +298,9 @@ paths:
         '409':
           $ref: './common.yaml#/components/responses/Conflict'
 
-  /inspections/{id}/results/{resultId}/observations/{observationId}/evidences:
+  /inspections/{id}/evidences:
     parameters:
       - $ref: './common.yaml#/components/parameters/Id'
-      - $ref: '#/components/parameters/ResultId'
-      - $ref: '#/components/parameters/ObservationId'
     post:
       tags: [Pre-Operational Inspection]
       operationId: attachEvidence
@@ -288,6 +311,13 @@ paths:
         the client never depends on the provider. Accepted formats: JPEG and PNG, up to 5 MB.
       parameters:
         - $ref: './common.yaml#/components/parameters/AcceptLanguage'
+        - name: observationId
+          in: query
+          required: true
+          description: Observation the photo documents.
+          schema:
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:
@@ -442,8 +472,11 @@ components:
 
     AddObservationResource:
       type: object
-      required: [description]
+      required: [resultId, description]
       properties:
+        resultId:
+          type: string
+          format: uuid
         description:
           type: string
           minLength: 1
@@ -527,7 +560,7 @@ components:
 
     InspectionResource:
       type: object
-      required: [id, vehicleId, driverId, status, odometer, startedAt, results, createdAt, updatedAt]
+      required: [id, vehicleId, driverId, status, odometer, startedAt, results, okCount, observedCount, failedCount, createdAt, updatedAt]
       properties:
         id:
           type: string
@@ -560,6 +593,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/InspectionResultResource'
+        okCount:
+          type: integer
+          description: Items registered as OK.
+          examples: [18]
+        observedCount:
+          type: integer
+          description: Items registered as OBSERVED.
+          examples: [2]
+        failedCount:
+          type: integer
+          description: Items registered as FAIL.
+          examples: [1]
         createdAt:
           type: string
           format: date-time
