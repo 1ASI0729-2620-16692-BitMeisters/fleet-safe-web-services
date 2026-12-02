@@ -12,7 +12,7 @@ import java.util.UUID;
 public interface IncidentPersistenceRepository
         extends JpaRepository<IncidentPersistenceEntity, UUID> {
 
-    List<IncidentPersistenceEntity> findAllByVehicleId(UUID vehicleId);
+    List<IncidentPersistenceEntity> findAllByVehicleIdOrderByReportedAtDesc(UUID vehicleId);
 
     List<IncidentPersistenceEntity> findAllByStatus(IncidentStatus status);
 }
