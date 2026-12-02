@@ -12,5 +12,5 @@ public interface EvaluationPersistenceRepository extends JpaRepository<Evaluatio
 
     boolean existsByInspectionId(UUID inspectionId);
 
-    Optional<EvaluationPersistenceEntity> findByInspectionId(UUID inspectionId);
+    Optional<EvaluationPersistenceEntity> findFirstByInspectionIdOrderByEvaluatedAtDesc(UUID inspectionId);
 }

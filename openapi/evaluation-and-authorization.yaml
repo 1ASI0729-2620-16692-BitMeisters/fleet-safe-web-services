@@ -154,6 +154,80 @@ paths:
         '403':
           $ref: './common.yaml#/components/responses/Forbidden'
 
+  /reevaluations:
+    post:
+      tags: [ Evaluation and Authorization ]
+      operationId: reevaluateVehicle
+      summary: Reevaluate a vehicle after a corrective action
+      description: >-
+        Roles: FLEET_SUPERVISOR, ADMINISTRATOR. Recalculates the operational status of a vehicle that is
+        not enabled once the corrective action or the repair of its incident is completed. The result is
+        saved as a new authorization, so the previous one stays in the history. The user comes from the
+        access token, so it is not sent in the body. The incident must belong to the vehicle and must not
+        be open.
+      parameters:
+        - $ref: './common.yaml#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReevaluateVehicleResource'
+      responses:
+        '201':
+          description: Vehicle reevaluated; the new status is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationalAuthorizationResource'
+              example:
+                id: 7c6b5a49-3827-4f16-9e05-d4c3b2a19087
+                evaluationId: 8d7c6b5a-4938-4a27-8f16-e5d4c3b2a190
+                vehicleId: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                status: ENABLED
+                isOverride: false
+                overrideReason: null
+                authorizedBy: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                authorizedAt: '2026-12-01T15:10:00Z'
+                validUntil: null
+        '400':
+          description: The vehicle or the incident is missing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common.yaml#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: The incident is required.
+        '401':
+          $ref: './common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: './common.yaml#/components/responses/Forbidden'
+        '404':
+          description: The vehicle has no operational authorization yet, or the incident was not found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common.yaml#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: The vehicle has no operational authorization yet.
+        '409':
+          description: The incident is still open, so the vehicle cannot be reevaluated yet.
+          content:
+            application/problem+json:
+              schema:
+                $ref: './common.yaml#/components/schemas/Problem'
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: The incident is still open, so the vehicle cannot be reevaluated yet.
+
   /block-lifts:
     post:
       tags: [Evaluation and Authorization]
@@ -531,6 +605,19 @@ components:
           maxLength: 500
           description: Why the vehicle is authorized to operate despite the block.
           examples: [Urgent delivery approved by operations; brakes will be repaired on return.]
+
+    ReevaluateVehicleResource:
+      type: object
+      required: [ vehicleId, incidentId ]
+      properties:
+        vehicleId:
+          type: string
+          format: uuid
+        incidentId:
+          type: string
+          format: uuid
+          description: Incident whose corrective action or repair justifies the reevaluation.
+          examples: [ 3c2b1a09-8f7e-4d6c-9b5a-4a3f2e1d0c9b ]
 
     EvaluationRuleResource:
       type: object

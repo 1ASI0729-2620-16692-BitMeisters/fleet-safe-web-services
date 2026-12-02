@@ -13,4 +13,6 @@ public interface SubscriptionPersistenceRepository extends JpaRepository<Subscri
 
     Optional<SubscriptionPersistenceEntity> findFirstByCompanyIdAndStatusOrderByStartedAtDesc(UUID companyId,
                                                                                                SubscriptionStatus status);
+
+    boolean existsByPaymentId(String paymentId);
 }
