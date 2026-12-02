@@ -28,6 +28,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -151,6 +153,55 @@ class InspectionsControllerIntegrationTest {
         mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken).param("vehicleId", vehicleId.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id").value(hasItem(inspectionId)));
+    }
+
+    @Test
+    void narrowsTheInspectionsOfAVehicleToAPeriod() throws Exception {
+        var inspectionId = startInspection();
+        var now = Instant.now();
+
+        mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken).param("vehicleId", vehicleId.toString())
+                        .param("from", now.minus(1, ChronoUnit.HOURS).toString()).param("to", now.plus(1, ChronoUnit.HOURS).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id").value(hasItem(inspectionId)));
+        mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken).param("vehicleId", vehicleId.toString())
+                        .param("from", now.plus(1, ChronoUnit.HOURS).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+        mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken).param("vehicleId", vehicleId.toString())
+                        .param("to", now.minus(1, ChronoUnit.HOURS).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void rejectsAPeriodThatStartsAfterItEnds() throws Exception {
+        var now = Instant.now();
+
+        mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken).param("vehicleId", vehicleId.toString())
+                        .param("from", now.plus(1, ChronoUnit.HOURS).toString()).param("to", now.minus(1, ChronoUnit.HOURS).toString()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("The start of the period cannot be after its end."));
+    }
+
+    @Test
+    void rejectsAPeriodWithoutAVehicle() throws Exception {
+        mockMvc.perform(get("/api/v1/inspections").header("Authorization", supervisorToken)
+                        .param("from", Instant.now().minus(1, ChronoUnit.HOURS).toString()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("A period of inspections needs the vehicle."));
+    }
+
+    @Test
+    void countsTheItemsOfAnInspectionByResult() throws Exception {
+        var inspectionId = startInspection();
+        registerObservedBrakes(inspectionId);
+
+        mockMvc.perform(get("/api/v1/inspections/{id}", inspectionId).header("Authorization", supervisorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.okCount").value(0))
+                .andExpect(jsonPath("$.observedCount").value(1))
+                .andExpect(jsonPath("$.failedCount").value(0));
     }
 
     @Test

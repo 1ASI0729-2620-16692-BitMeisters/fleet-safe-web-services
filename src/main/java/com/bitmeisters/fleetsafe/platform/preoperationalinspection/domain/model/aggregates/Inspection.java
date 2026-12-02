@@ -248,6 +248,16 @@ public class Inspection extends AbstractDomainAggregateRoot<Inspection> {
         registerDomainEvent(new InspectionCompletedEvent(this));
     }
 
+    /**
+     * Counts the results registered with a given condition.
+     *
+     * @param value the evaluation condition to count
+     * @return the number of results with that condition
+     */
+    public int countResults(ResultValue value) {
+        return (int) results.stream().filter(result -> result.getResult() == value).count();
+    }
+
     private void verifyInProgress() {
         if (this.status != InspectionStatus.IN_PROGRESS) {
             throw new IllegalArgumentException("inspection.error.not-in-progress");
