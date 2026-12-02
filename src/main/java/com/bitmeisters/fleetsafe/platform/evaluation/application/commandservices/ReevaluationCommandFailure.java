@@ -21,42 +21,42 @@ public sealed interface ReevaluationCommandFailure
     record NotBlocked() implements ReevaluationCommandFailure{
         @Override
         public String messageKey(){
-            return "evaluation.authorization.error.not-blocked";
+            return "evaluation.reevaluation.error.not-blocked";
         }
     }
 
     record IncidentNotFound() implements ReevaluationCommandFailure{
         @Override
         public String messageKey(){
-            return "evaluation.authorization.error.incident-not-found";
+            return "evaluation.reevaluation.error.incident-not-found";
         }
     }
 
     record IncidentNotOfVehicle() implements ReevaluationCommandFailure{
         @Override
         public String messageKey(){
-            return "evaluation.authorization.error.incident-not-of-vehicle";
+            return "evaluation.reevaluation.error.incident-not-of-vehicle";
         }
     }
 
     record IncidentStillOpen() implements ReevaluationCommandFailure{
         @Override
         public String messageKey(){
-            return "evaluation.authorization.error.incident-still-open";
+            return "evaluation.reevaluation.error.incident-still-open";
         }
     }
 
     record InspectionNotFound() implements ReevaluationCommandFailure{
         @Override
         public String messageKey(){
-            return "evaluation.authorization.error.inspection-not-found";
+            return "evaluation.reevaluation.error.inspection-not-found";
         }
     }
 
     record NothingToEvaluate() implements ReevaluationCommandFailure{
         @Override
         public String messageKey(){
-            return "evaluation.authorization.error.nothing-to-evalute";
+            return "evaluation.reevaluation.error.nothing-to-evaluate";
         }
     }
 }
