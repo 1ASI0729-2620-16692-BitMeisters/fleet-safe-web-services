@@ -66,6 +66,8 @@ paths:
     $ref: './evaluation-and-authorization.yaml#/paths/~1authorizations'
   /block-lifts:
     $ref: './evaluation-and-authorization.yaml#/paths/~1block-lifts'
+  /reevaluations:
+    $ref: './evaluation-and-authorization.yaml#/paths/~1reevaluations'
   /documents/{id}/files:
     $ref: './vehicle-documentation.yaml#/paths/~1documents~1{id}~1files'
   /evaluation-rules:
