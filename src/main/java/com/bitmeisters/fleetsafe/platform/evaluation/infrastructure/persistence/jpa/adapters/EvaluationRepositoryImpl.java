@@ -8,6 +8,8 @@ import com.bitmeisters.fleetsafe.platform.evaluation.infrastructure.persistence.
 import com.bitmeisters.fleetsafe.platform.shared.infrastructure.events.DomainEventPublisher;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -38,6 +40,13 @@ public class EvaluationRepositoryImpl implements EvaluationRepository {
     public Optional<Evaluation> findById(UUID id){
         return evaluationPersistenceRepository.findById(id)
                 .map(EvaluationPersistenceAssembler::toDomainFromPersistence);
+    }
+
+    @Override
+    public List<Evaluation> findAllById(Collection<UUID> ids) {
+        return evaluationPersistenceRepository.findAllById(ids).stream()
+                .map(EvaluationPersistenceAssembler::toDomainFromPersistence)
+                .toList();
     }
 
     @Override

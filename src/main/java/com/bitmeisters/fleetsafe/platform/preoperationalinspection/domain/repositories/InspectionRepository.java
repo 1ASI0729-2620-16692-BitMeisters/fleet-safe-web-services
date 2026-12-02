@@ -6,6 +6,7 @@ import com.bitmeisters.fleetsafe.platform.preoperationalinspection.domain.model.
 import com.bitmeisters.fleetsafe.platform.preoperationalinspection.domain.model.valueobjects.InspectionStatus;
 import com.bitmeisters.fleetsafe.platform.preoperationalinspection.domain.model.valueobjects.VehicleId;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,6 +50,16 @@ public interface InspectionRepository {
      * @return list of vehicle inspections
      */
     List<Inspection> findAllByVehicleIdOrderByStartedAtDesc(VehicleId vehicleId);
+
+    /**
+     * Retrieves the inspections of a vehicle that started within a period, from newest to oldest.
+     *
+     * @param vehicleId the vehicle identifier
+     * @param from      the start of the period, included
+     * @param to        the end of the period, included
+     * @return list of vehicle inspections within the period
+     */
+    List<Inspection> findAllByVehicleIdAndStartedAtBetweenOrderByStartedAtDesc(VehicleId vehicleId, Instant from, Instant to);
 
     /**
      * Retrieves all inspections performed by a driver ordered from newest to oldest.

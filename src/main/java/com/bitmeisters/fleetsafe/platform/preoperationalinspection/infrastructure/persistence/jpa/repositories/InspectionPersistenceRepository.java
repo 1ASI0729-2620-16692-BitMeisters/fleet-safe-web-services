@@ -5,6 +5,7 @@ import com.bitmeisters.fleetsafe.platform.preoperationalinspection.infrastructur
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,6 +31,16 @@ public interface InspectionPersistenceRepository extends JpaRepository<Inspectio
      * @return ordered list of inspections
      */
     List<InspectionPersistenceEntity> findAllByVehicleIdOrderByStartedAtDesc(UUID vehicleId);
+
+    /**
+     * Retrieves the inspections of a vehicle that started within a period, from newest to oldest.
+     *
+     * @param vehicleId the vehicle identifier
+     * @param from      the start of the period, included
+     * @param to        the end of the period, included
+     * @return ordered list of inspections
+     */
+    List<InspectionPersistenceEntity> findAllByVehicleIdAndStartedAtBetweenOrderByStartedAtDesc(UUID vehicleId, Instant from, Instant to);
 
     /**
      * Retrieves all inspections conducted by a driver ordered from newest to oldest.
