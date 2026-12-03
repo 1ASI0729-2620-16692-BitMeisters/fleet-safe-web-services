@@ -154,6 +154,37 @@ paths:
         '403':
           $ref: './common.yaml#/components/responses/Forbidden'
 
+  /status-changes:
+    get:
+      tags: [Evaluation and Authorization]
+      operationId: getVehicleStatusChanges
+      summary: List the status history of a vehicle
+      description: >-
+        Roles: FLEET_SUPERVISOR, ADMINISTRATOR. Each change of the operational status of the vehicle,
+        most recent first. A change comes from the first evaluation of an inspection (INSPECTION), from a
+        new evaluation of an inspection after a corrective action (REEVALUATION) or from lifting a block
+        with a reason (BLOCK_LIFT). previousStatus is null for the first change of the vehicle.
+      parameters:
+        - $ref: './common.yaml#/components/parameters/AcceptLanguage'
+        - name: vehicleId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status history of the vehicle, most recent first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VehicleStatusChangeResource'
+        '401':
+          $ref: './common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: './common.yaml#/components/responses/Forbidden'
   /reevaluations:
     post:
       tags: [ Evaluation and Authorization ]
@@ -547,6 +578,46 @@ components:
           enum: [ENABLED, OBSERVED, NOT_ENABLED]
           examples: [OBSERVED]
         evaluatedAt:
+          type: string
+          format: date-time
+          examples: ['2026-12-01T10:44:00Z']
+
+    VehicleStatusChangeResource:
+      type: object
+      required: [authorizationId, origin, status, changedAt]
+      properties:
+        authorizationId:
+          type: string
+          format: uuid
+          examples: [7c1e2d3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f]
+        inspectionId:
+          type: [string, 'null']
+          format: uuid
+          examples: [6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d]
+        origin:
+          type: string
+          description: What changed the status.
+          enum: [INSPECTION, REEVALUATION, BLOCK_LIFT]
+          examples: [BLOCK_LIFT]
+        previousStatus:
+          type: [string, 'null']
+          description: Status before the change, null for the first change of the vehicle.
+          enum: [ENABLED, OBSERVED, NOT_ENABLED, null]
+          examples: [NOT_ENABLED]
+        status:
+          type: string
+          description: Status after the change.
+          enum: [ENABLED, OBSERVED, NOT_ENABLED]
+          examples: [ENABLED]
+        reason:
+          type: [string, 'null']
+          description: Reason given when a block was lifted, null otherwise.
+          examples: [Urgent delivery]
+        changedBy:
+          type: [string, 'null']
+          format: uuid
+          description: User who made the change, null when it was automatic.
+        changedAt:
           type: string
           format: date-time
           examples: ['2026-12-01T10:44:00Z']
