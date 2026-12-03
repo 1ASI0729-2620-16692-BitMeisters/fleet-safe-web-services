@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: FleetSafe API
-  version: 0.5.0
+  version: 0.6.0
   license:
     name: MIT
     identifier: MIT
@@ -102,6 +102,8 @@ paths:
     $ref: './incident-management.yaml#/paths/~1incidents~1{id}~1follow-ups'
   /plans:
     $ref: './subscriptions.yaml#/paths/~1plans'
+  /subscription-payments:
+    $ref: './subscriptions.yaml#/paths/~1subscription-payments'
   /subscriptions:
     $ref: './subscriptions.yaml#/paths/~1subscriptions'
   /subscriptions/current:

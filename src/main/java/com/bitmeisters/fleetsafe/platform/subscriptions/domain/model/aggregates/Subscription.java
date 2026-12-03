@@ -16,7 +16,7 @@ import java.util.UUID;
 
 /**
  * The plan a company is subscribed to and the vehicles it covers. A paid plan renews every month;
- * the free plan does not renew.
+ * the free plan does not renew. A paid plan keeps the payment of its first month.
  */
 @Getter
 public class Subscription extends AbstractDomainAggregateRoot<Subscription> {
@@ -30,6 +30,7 @@ public class Subscription extends AbstractDomainAggregateRoot<Subscription> {
     private Instant renewsAt;
     private Instant cancelledAt;
     private UUID subscribedBy;
+    private String paymentId;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -46,11 +47,13 @@ public class Subscription extends AbstractDomainAggregateRoot<Subscription> {
         this.renewsAt = PlanCatalog.of(planCode).isFree()
                 ? null
                 : startedAt.atZone(ZoneOffset.UTC).plusMonths(1).toInstant();
+        this.paymentId = PlanCatalog.of(planCode).isFree() ? null : command.paymentId();
     }
 
     public static Subscription restore(UUID id, CompanyId companyId, PlanCode planCode, int vehicles,
                                        SubscriptionStatus status, Instant startedAt, Instant renewsAt,
-                                       Instant cancelledAt, UUID subscribedBy, Instant createdAt, Instant updatedAt) {
+                                       Instant cancelledAt, UUID subscribedBy, String paymentId,
+                                       Instant createdAt, Instant updatedAt) {
         var subscription = new Subscription();
         subscription.id = id;
         subscription.companyId = companyId;
@@ -61,6 +64,7 @@ public class Subscription extends AbstractDomainAggregateRoot<Subscription> {
         subscription.renewsAt = renewsAt;
         subscription.cancelledAt = cancelledAt;
         subscription.subscribedBy = subscribedBy;
+        subscription.paymentId = paymentId;
         subscription.createdAt = createdAt;
         subscription.updatedAt = updatedAt;
         return subscription;

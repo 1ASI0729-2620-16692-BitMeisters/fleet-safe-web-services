@@ -12,5 +12,7 @@ public interface SubscriptionRepository {
 
     Optional<Subscription> findActiveByCompanyId(CompanyId companyId);
 
+    boolean existsByPaymentId(String paymentId);
+
     Subscription save(Subscription subscription);
 }

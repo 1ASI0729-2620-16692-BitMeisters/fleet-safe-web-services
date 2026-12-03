@@ -7,11 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- An incident is resolved only after it was reviewed: it goes from registered to under review and then to resolved, and any other change is answered with a translated message.
+## [0.6.0] - 2026-12-02
 
 ### Added
-- Each change of status of an incident records who made it and when, and the incident lists them in its status history.
+- Evaluation: a supervisor or an administrator reevaluates a vehicle with the current rules once the corrective action of its incident is completed, and the result is kept as a new evaluation of the same inspection.
+- Subscriptions: the administrator pays the first month of the Premium plan with a card through Stripe, in test mode, before the company is subscribed. The platform checks with Stripe that the payment succeeded for that plan and number of vehicles, and each payment subscribes the company once. The free plan is still subscribed without paying.
 
 ## [0.5.0] - 2026-12-01
 
@@ -59,7 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - OpenAPI contract with the shared components, Identity and Access, the active vehicle assignment of the driver, and Pre-Operational Inspection with its item catalog grouped by vehicle system.
 
-[Unreleased]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.3.0...v0.5.0
 [0.3.0]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.1.0...v0.2.0
