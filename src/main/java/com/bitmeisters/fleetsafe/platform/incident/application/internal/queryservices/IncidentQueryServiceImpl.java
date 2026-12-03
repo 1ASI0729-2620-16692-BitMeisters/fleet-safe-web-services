@@ -60,7 +60,7 @@ public class IncidentQueryServiceImpl implements IncidentQueryService {
 
     @Override
     public List<Incident> handle(GetIncidentsByVehicleIdQuery query) {
-        return incidentRepository.findAllByVehicleId(query.vehicleId());
+        return incidentRepository.findAllByVehicleIdOrderByReportedAtDesc(query.vehicleId());
     }
 
     @Override

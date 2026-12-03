@@ -48,4 +48,7 @@ public class SubscriptionPersistenceEntity extends AuditableAbstractPersistenceE
 
     @Column(name = "subscribed_by", nullable = false)
     private UUID subscribedBy;
+
+    @Column(name = "payment_id")
+    private String paymentId;
 }

@@ -21,6 +21,7 @@ public final class SubscriptionPersistenceAssembler {
                 entity.getRenewsAt(),
                 entity.getCancelledAt(),
                 entity.getSubscribedBy(),
+                entity.getPaymentId(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt());
     }
@@ -40,6 +41,7 @@ public final class SubscriptionPersistenceAssembler {
         entity.setRenewsAt(subscription.getRenewsAt());
         entity.setCancelledAt(subscription.getCancelledAt());
         entity.setSubscribedBy(subscription.getSubscribedBy());
+        entity.setPaymentId(subscription.getPaymentId());
         return entity;
     }
 }
