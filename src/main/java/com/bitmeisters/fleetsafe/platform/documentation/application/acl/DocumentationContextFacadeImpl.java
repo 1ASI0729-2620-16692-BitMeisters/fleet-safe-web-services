@@ -7,7 +7,7 @@ import com.bitmeisters.fleetsafe.platform.documentation.domain.model.queries.Get
 import com.bitmeisters.fleetsafe.platform.documentation.domain.model.valueobjects.DocumentStatus;
 import com.bitmeisters.fleetsafe.platform.documentation.domain.model.valueobjects.VehicleId;
 import com.bitmeisters.fleetsafe.platform.documentation.interfaces.acl.DocumentAlertData;
-import com.bitmeisters.fleetsafe.platform.documentation.infrastructure.acl.DocumentationContextFacade;
+import com.bitmeisters.fleetsafe.platform.documentation.interfaces.acl.DocumentationContextFacade;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.UUID;

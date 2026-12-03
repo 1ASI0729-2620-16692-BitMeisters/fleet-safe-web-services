@@ -1,4 +1,4 @@
-package com.bitmeisters.fleetsafe.platform.documentation.infrastructure.acl;
+package com.bitmeisters.fleetsafe.platform.documentation.interfaces.acl;
 
 import com.bitmeisters.fleetsafe.platform.documentation.interfaces.acl.DocumentAlertData;
 
