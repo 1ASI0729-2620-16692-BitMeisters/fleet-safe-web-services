@@ -12,7 +12,7 @@ public interface IncidentRepository {
 
     List<Incident> findAll();
 
-    List<Incident> findAllByVehicleId(UUID vehicleId);
+    List<Incident> findAllByVehicleIdOrderByReportedAtDesc(UUID vehicleId);
 
     List<Incident> findAllByStatus(
             com.bitmeisters.fleetsafe.platform.incident.domain.model.valueobjects.IncidentStatus status

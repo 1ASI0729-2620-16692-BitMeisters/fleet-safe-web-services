@@ -9,10 +9,13 @@ import com.bitmeisters.fleetsafe.platform.incident.domain.model.valueobjects.Inc
 import com.bitmeisters.fleetsafe.platform.incident.domain.model.valueobjects.RepairStatus;
 import com.bitmeisters.fleetsafe.platform.incident.interfaces.acl.IncidentCorrectionData;
 import com.bitmeisters.fleetsafe.platform.incident.interfaces.acl.IncidentsContextFacade;
+import com.bitmeisters.fleetsafe.platform.incident.domain.model.queries.GetIncidentsByVehicleIdQuery;
+import com.bitmeisters.fleetsafe.platform.incident.interfaces.acl.OpenIncidentData;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 @Service
 public class IncidentsContextFacadeImpl implements IncidentsContextFacade {
@@ -29,9 +32,26 @@ public class IncidentsContextFacadeImpl implements IncidentsContextFacade {
                 .map(incident -> new IncidentCorrectionData(
                         incident.getId(),
                         incident.getVehicleId(),
-                        incident.getStatus() != IncidentStatus.RESOLVED
-                                && incident.getStatus() != IncidentStatus.CLOSED,
+                        isOpen(incident),
                         isCorrected(incident)));
+    }
+
+    @Override
+    public List<OpenIncidentData> fetchOpenIncidentsByVehicleId(UUID vehicleId) {
+        return incidentQueryService.handle(new GetIncidentsByVehicleIdQuery(vehicleId)).stream()
+                .filter(this::isOpen)
+                .map(incident -> new OpenIncidentData(
+                        incident.getId(),
+                        incident.getSeverity().name(),
+                        incident.getStatus().name(),
+                        incident.getDescription(),
+                        incident.getReportedAt()))
+                .toList();
+    }
+
+    private boolean isOpen(Incident incident) {
+        return incident.getStatus() != IncidentStatus.RESOLVED
+                && incident.getStatus() != IncidentStatus.CLOSED;
     }
 
     private boolean isCorrected(Incident incident) {

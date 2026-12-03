@@ -11,6 +11,9 @@ import com.bitmeisters.fleetsafe.platform.incident.domain.model.queries.GetIncid
 import com.bitmeisters.fleetsafe.platform.incident.domain.model.queries.GetIncidentsByVehicleIdQuery;
 import com.bitmeisters.fleetsafe.platform.incident.domain.model.queries.GetIncidentsQuery;
 import com.bitmeisters.fleetsafe.platform.incident.domain.model.queries.GetRepairsByIncidentIdQuery;
+import com.bitmeisters.fleetsafe.platform.incident.domain.model.entities.IncidentStatusChange;
+import com.bitmeisters.fleetsafe.platform.incident.domain.model.queries.GetIncidentStatusChangesQuery;
+
 
 import java.util.List;
 import java.util.Optional;
@@ -30,4 +33,6 @@ public interface IncidentQueryService {
     List<Repair> handle(GetRepairsByIncidentIdQuery query);
 
     List<IncidentFollowUp> handle(GetIncidentFollowUpsQuery query);
+
+    List<IncidentStatusChange> handle(GetIncidentStatusChangesQuery query);
 }

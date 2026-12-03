@@ -18,6 +18,9 @@ import com.bitmeisters.fleetsafe.platform.incident.domain.repositories.IncidentR
 import com.bitmeisters.fleetsafe.platform.incident.domain.repositories.RepairRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.bitmeisters.fleetsafe.platform.incident.domain.model.entities.IncidentStatusChange;
+import com.bitmeisters.fleetsafe.platform.incident.domain.model.queries.GetIncidentStatusChangesQuery;
+import com.bitmeisters.fleetsafe.platform.incident.domain.repositories.IncidentStatusChangeRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,16 +33,19 @@ public class IncidentQueryServiceImpl implements IncidentQueryService {
     private final CorrectiveActionRepository correctiveActionRepository;
     private final RepairRepository repairRepository;
     private final IncidentFollowUpRepository incidentFollowUpRepository;
+    private final IncidentStatusChangeRepository incidentStatusChangeRepository;
 
     public IncidentQueryServiceImpl(
             IncidentRepository incidentRepository,
             CorrectiveActionRepository correctiveActionRepository,
             RepairRepository repairRepository,
-            IncidentFollowUpRepository incidentFollowUpRepository) {
+            IncidentFollowUpRepository incidentFollowUpRepository,
+            IncidentStatusChangeRepository incidentStatusChangeRepository) {
         this.incidentRepository = incidentRepository;
         this.correctiveActionRepository = correctiveActionRepository;
         this.repairRepository = repairRepository;
         this.incidentFollowUpRepository = incidentFollowUpRepository;
+        this.incidentStatusChangeRepository = incidentStatusChangeRepository;
     }
 
     @Override
@@ -54,7 +60,7 @@ public class IncidentQueryServiceImpl implements IncidentQueryService {
 
     @Override
     public List<Incident> handle(GetIncidentsByVehicleIdQuery query) {
-        return incidentRepository.findAllByVehicleId(query.vehicleId());
+        return incidentRepository.findAllByVehicleIdOrderByReportedAtDesc(query.vehicleId());
     }
 
     @Override
@@ -76,5 +82,10 @@ public class IncidentQueryServiceImpl implements IncidentQueryService {
     public List<IncidentFollowUp> handle(GetIncidentFollowUpsQuery query) {
         return incidentFollowUpRepository
                 .findAllByIncidentIdOrderByCreatedAtDesc(query.incidentId());
+    }
+
+    @Override
+    public List<IncidentStatusChange> handle(GetIncidentStatusChangesQuery query) {
+        return incidentStatusChangeRepository.findAllByIncidentIdOrderByChangedAtDesc(query.incidentId());
     }
 }

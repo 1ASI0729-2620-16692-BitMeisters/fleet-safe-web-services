@@ -38,8 +38,8 @@ public class IncidentRepositoryImpl implements IncidentRepository {
     }
 
     @Override
-    public List<Incident> findAllByVehicleId(UUID vehicleId) {
-        return persistenceRepository.findAllByVehicleId(vehicleId).stream()
+    public List<Incident> findAllByVehicleIdOrderByReportedAtDesc(UUID vehicleId) {
+        return persistenceRepository.findAllByVehicleIdOrderByReportedAtDesc(vehicleId).stream()
                 .map(assembler::toDomainFromPersistence)
                 .toList();
     }

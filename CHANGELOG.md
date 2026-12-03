@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02
+
+### Added
+- Fleet Management: the status report of a fleet, with the operational status of each vehicle, the causes that block it, its open incidents and its expired or expiring documents.
+- Incident Management: the status history of an incident, telling who changed it and when.
+- A supervisor or an administrator lists the status history of a vehicle, most recent first: each change tells the status before and after it and whether it came from an inspection, a reevaluation or the lifting of a block, with its reason.
+
+### Changed
+- An incident is resolved only after it was reviewed, and a status change it does not allow is refused with its reason.
+- The incidents of a vehicle are listed from the latest report to the oldest one, so they read as its incident history.
+
 ## [0.6.0] - 2026-12-02
 
 ### Added
@@ -59,7 +70,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - OpenAPI contract with the shared components, Identity and Access, the active vehicle assignment of the driver, and Pre-Operational Inspection with its item catalog grouped by vehicle system.
 
-[Unreleased]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.3.0...v0.5.0
 [0.3.0]: https://github.com/1ASI0729-2620-16692-BitMeisters/fleet-safe-web-services/compare/v0.2.0...v0.3.0

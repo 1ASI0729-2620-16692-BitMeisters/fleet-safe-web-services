@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: FleetSafe API
-  version: 0.6.0
+  version: 0.7.0
   license:
     name: MIT
     identifier: MIT
@@ -34,6 +34,8 @@ paths:
     $ref: './identity-and-access.yaml#/paths/~1users'
   /users/{id}:
     $ref: './identity-and-access.yaml#/paths/~1users~1{id}'
+  /fleet-status-reports:
+      $ref: './fleet-management.yaml#/paths/~1fleet-status-reports'
   /drivers:
     $ref: './fleet-management.yaml#/paths/~1drivers'
   /drivers/me/vehicle-assignment:
@@ -64,6 +66,8 @@ paths:
     $ref: './evaluation-and-authorization.yaml#/paths/~1operational-statuses~1{vehicleId}'
   /authorizations:
     $ref: './evaluation-and-authorization.yaml#/paths/~1authorizations'
+  /status-changes:
+    $ref: './evaluation-and-authorization.yaml#/paths/~1status-changes'
   /block-lifts:
     $ref: './evaluation-and-authorization.yaml#/paths/~1block-lifts'
   /reevaluations:

@@ -24,6 +24,9 @@ import com.bitmeisters.fleetsafe.platform.incident.domain.repositories.RepairRep
 import com.bitmeisters.fleetsafe.platform.shared.application.patterns.Result;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.bitmeisters.fleetsafe.platform.incident.domain.model.entities.IncidentStatusChange;
+import com.bitmeisters.fleetsafe.platform.incident.domain.repositories.IncidentStatusChangeRepository;
+import com.bitmeisters.fleetsafe.platform.shared.domain.model.valueobjects.Timestamps;
 
 @Service
 public class IncidentCommandServiceImpl implements IncidentCommandService {
@@ -33,19 +36,22 @@ public class IncidentCommandServiceImpl implements IncidentCommandService {
     private final CorrectiveActionRepository correctiveActionRepository;
     private final RepairRepository repairRepository;
     private final IncidentFollowUpRepository incidentFollowUpRepository;
+    private final IncidentStatusChangeRepository incidentStatusChangeRepository;
 
     public IncidentCommandServiceImpl(
             IncidentRepository incidentRepository,
             IncidentTypeRepository incidentTypeRepository,
             CorrectiveActionRepository correctiveActionRepository,
             RepairRepository repairRepository,
-            IncidentFollowUpRepository incidentFollowUpRepository) {
+            IncidentFollowUpRepository incidentFollowUpRepository,
+            IncidentStatusChangeRepository incidentStatusChangeRepository) {
 
         this.incidentRepository = incidentRepository;
         this.incidentTypeRepository = incidentTypeRepository;
         this.correctiveActionRepository = correctiveActionRepository;
         this.repairRepository = repairRepository;
         this.incidentFollowUpRepository = incidentFollowUpRepository;
+        this.incidentStatusChangeRepository = incidentStatusChangeRepository;
     }
 
     @Override
@@ -76,6 +82,7 @@ public class IncidentCommandServiceImpl implements IncidentCommandService {
         }
 
         var incident = incidentOptional.get();
+        var previousStatus = incident.getStatus();
 
         try {
             if (command.status() == IncidentStatus.IN_REVIEW) {
@@ -96,8 +103,15 @@ public class IncidentCommandServiceImpl implements IncidentCommandService {
                             exception.getMessage()));
         }
 
-        return Result.success(
-                incidentRepository.save(incident));
+        var saved = incidentRepository.save(incident);
+        incidentStatusChangeRepository.save(
+                new IncidentStatusChange(
+                        saved.getId(),
+                        previousStatus,
+                        saved.getStatus(),
+                        command.changedBy(),
+                        Timestamps.now()));
+        return Result.success(saved);
     }
 
     @Override

@@ -202,4 +202,71 @@ class IncidentFlowIntegrationTest {
                         .content("{\"status\": \"RESOLVED\", \"resolutionType\": \"REPAIRED\", \"resolvedAt\": \"2026-11-08T17:00:00Z\"}"))
                 .andExpect(status().isForbidden());
     }
+    @Test
+    void anIncidentCannotBeResolvedWithoutBeingReviewedFirst() throws Exception {
+        var incidentId = reportIncident(registerIncidentType());
+        mockMvc.perform(patch("/api/v1/incidents/{id}", incidentId)
+                .header("Authorization", supervisorToken)
+                .header("Accept-Language", "es-419")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\": \"RESOLVED\", \"resolutionType\": \"REPAIRED\", \"resolvedAt\": \""
+                        + Instant.now().plusSeconds(60) + "\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("La incidencia no permite este cambio en su estado actual."));
+        mockMvc.perform(get("/api/v1/incidents/{id}", incidentId)
+                .header("Authorization", supervisorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("REGISTERED"))
+                .andExpect(jsonPath("$.statusHistory").isEmpty());
+    }
+
+    @Test
+    void anIncidentUnderReviewCannotBeReviewedAgain() throws Exception {
+        var incidentId = reportIncident(registerIncidentType());
+        mockMvc.perform(patch("/api/v1/incidents/{id}", incidentId)
+                .header("Authorization", supervisorToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\": \"IN_REVIEW\"}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(patch("/api/v1/incidents/{id}", incidentId)
+                .header("Authorization", supervisorToken)
+                .header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\": \"IN_REVIEW\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("The incident does not allow this change in its current status."));
+    }
+
+    @Test
+    void aStatusThatCannotBeRequestedIsRejected() throws Exception {
+        var incidentId = reportIncident(registerIncidentType());
+        mockMvc.perform(patch("/api/v1/incidents/{id}", incidentId)
+                .header("Authorization", supervisorToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\": \"REGISTERED\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void recordsWhoChangedTheStatusAndWhen() throws Exception {
+        var incidentId = reportIncident(registerIncidentType());
+        mockMvc.perform(patch("/api/v1/incidents/{id}", incidentId)
+                .header("Authorization", supervisorToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\": \"IN_REVIEW\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.statusHistory[0].fromStatus").value("REGISTERED"))
+                .andExpect(jsonPath("$.statusHistory[0].toStatus").value("IN_REVIEW"))
+                .andExpect(jsonPath("$.statusHistory[0].changedBy").value(supervisorId.toString()))
+                .andExpect(jsonPath("$.statusHistory[0].changedByName").value("Ana Quispe"))
+                .andExpect(jsonPath("$.statusHistory[0].changedAt").isNotEmpty());
+        mockMvc.perform(patch("/api/v1/incidents/{id}", incidentId)
+                        .header("Authorization", supervisorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\": \"RESOLVED\", \"resolutionType\": \"REPAIRED\", \"resolvedAt\": \""
+                + Instant.now().plusSeconds(60) + "\"}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.statusHistory.length()").value(2))
+                .andExpect(jsonPath("$.statusHistory[0].toStatus").value("RESOLVED"))
+                .andExpect(jsonPath("$.statusHistory[1].toStatus").value("IN_REVIEW"));
+    }
 }
