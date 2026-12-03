@@ -64,6 +64,8 @@ paths:
     $ref: './evaluation-and-authorization.yaml#/paths/~1operational-statuses~1{vehicleId}'
   /authorizations:
     $ref: './evaluation-and-authorization.yaml#/paths/~1authorizations'
+  /status-changes:
+    $ref: './evaluation-and-authorization.yaml#/paths/~1status-changes'
   /block-lifts:
     $ref: './evaluation-and-authorization.yaml#/paths/~1block-lifts'
   /reevaluations:
