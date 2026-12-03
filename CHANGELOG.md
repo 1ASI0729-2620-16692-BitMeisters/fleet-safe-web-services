@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Each change of status of an incident records who made it and when, and the incident lists them in its status history.
+- Fleet Management: a supervisor or an administrator reads the status report of the fleet, with the vehicles by operational status, the causes of the ones not enabled, their open incidents and their documents expired or about to expire. The report can be narrowed to one fleet.
 
 ## [0.5.0] - 2026-12-01
 
