@@ -104,7 +104,9 @@ paths:
         - name: vehicleId
           in: query
           required: false
-          description: Filter incidents by vehicle ID.
+          description: >-
+            Filter incidents by vehicle ID. The incidents of a vehicle are its history, ordered from the
+            latest report to the oldest one.
           schema:
             type: string
             format: uuid

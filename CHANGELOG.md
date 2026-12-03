@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The incidents of a vehicle are listed from the latest report to the oldest one, so they read as its incident history.
+
 ## [0.6.0] - 2026-12-02
 
 ### Added
