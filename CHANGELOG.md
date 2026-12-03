@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A supervisor or an administrator lists the status history of a vehicle, most recent first: each change tells the status before and after it and whether it came from an inspection, a reevaluation or the lifting of a block, with its reason.
+
 ### Changed
 - The incidents of a vehicle are listed from the latest report to the oldest one, so they read as its incident history.
 
