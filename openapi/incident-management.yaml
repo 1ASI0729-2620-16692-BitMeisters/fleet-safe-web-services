@@ -180,9 +180,11 @@ paths:
       operationId: updateIncidentStatus
       summary: Update the incident status or resolve it
       description: >-
-        Roles: FLEET_SUPERVISOR, ADMINISTRATOR. Use IN_REVIEW to start reviewing
-        an incident, or RESOLVED to resolve it. Resolution requires resolutionType
-        and resolvedAt.
+        Roles: FLEET_SUPERVISOR, ADMINISTRATOR. An incident follows the valid transitions
+        REGISTERED to IN_REVIEW and IN_REVIEW to RESOLVED; any other change is answered with 409.
+        Use IN_REVIEW to start reviewing an incident, or RESOLVED to resolve it; resolution requires
+        resolutionType and resolvedAt. Every change records who made it and when, and it is listed in
+        statusHistory of the incident. Messages are translated according to Accept-Language.
       parameters:
         - $ref: './common.yaml#/components/parameters/AcceptLanguage'
       requestBody:
@@ -534,6 +536,21 @@ components:
         followUps:
           type: array
           items: {$ref: '#/components/schemas/IncidentFollowUpResource'}
+        statusHistory:
+          type: array
+          description: Status changes of the incident, the latest first.
+          items: {$ref: '#/components/schemas/IncidentStatusChangeResource'}
+
+    IncidentStatusChangeResource:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        incidentId: { type: string, format: uuid }
+        fromStatus: { $ref: '#/components/schemas/IncidentStatus' }
+        toStatus: { $ref: '#/components/schemas/IncidentStatus' }
+        changedBy: { type: string, format: uuid }
+        changedByName: { type: [ string, 'null' ], examples: [ Ana Quispe ] }
+        changedAt: { type: string, format: date-time }
 
     RegisterCorrectiveActionResource:
       type: object

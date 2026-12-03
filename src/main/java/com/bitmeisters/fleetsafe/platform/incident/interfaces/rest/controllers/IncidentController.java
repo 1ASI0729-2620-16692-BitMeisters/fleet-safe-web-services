@@ -23,9 +23,11 @@ import com.bitmeisters.fleetsafe.platform.incident.domain.model.valueobjects.Inc
 import com.bitmeisters.fleetsafe.platform.incident.interfaces.rest.assemblers.IncidentAssembler;
 import com.bitmeisters.fleetsafe.platform.incident.interfaces.rest.resources.IncidentResource;
 import com.bitmeisters.fleetsafe.platform.shared.application.patterns.Result;
+import com.bitmeisters.fleetsafe.platform.incident.domain.model.queries.GetIncidentStatusChangesQuery;
 import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -160,6 +162,7 @@ public class IncidentController {
     public ResponseEntity<?> updateStatus(
             @PathVariable UUID id,
             @RequestBody UpdateIncidentStatusResource resource,
+            Authentication authentication,
             Locale locale
     ) {
         UpdateIncidentStatusCommand command;
@@ -167,6 +170,7 @@ public class IncidentController {
         try {
             command = new UpdateIncidentStatusCommand(
                     id,
+                    UUID.fromString(authentication.getName()),
                     resource.status(),
                     resource.resolutionType(),
                     resource.resolvedAt()
@@ -223,6 +227,9 @@ public class IncidentController {
                 ),
                 queryService.handle(
                         new GetIncidentFollowUpsQuery(incidentId)
+                ),
+                queryService.handle(
+                        new GetIncidentStatusChangesQuery(incidentId)
                 )
         );
     }

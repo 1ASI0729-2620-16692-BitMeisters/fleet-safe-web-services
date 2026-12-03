@@ -7,6 +7,7 @@ import java.util.UUID;
 
 public record UpdateIncidentStatusCommand(
         UUID incidentId,
+        UUID changedBy,
         IncidentStatus status,
         String resolutionType,
         Instant resolvedAt
@@ -14,6 +15,10 @@ public record UpdateIncidentStatusCommand(
     public UpdateIncidentStatusCommand {
         if (incidentId == null) {
             throw new IllegalArgumentException("incident.error.id.required");
+        }
+
+        if (changedBy == null) {
+            throw new IllegalArgumentException("incident.error.changed-by.required");
         }
 
         if (status != IncidentStatus.IN_REVIEW

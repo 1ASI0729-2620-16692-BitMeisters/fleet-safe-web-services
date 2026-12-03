@@ -141,8 +141,7 @@ public class Incident extends AbstractDomainAggregateRoot<Incident> {
     }
 
     public void resolve(String resolutionType, Instant resolvedAt) {
-        if (status != IncidentStatus.REGISTERED
-                && status != IncidentStatus.IN_REVIEW) {
+        if (status != IncidentStatus.IN_REVIEW) {
             throw new IllegalStateException("incident.error.invalid-status");
         }
 
