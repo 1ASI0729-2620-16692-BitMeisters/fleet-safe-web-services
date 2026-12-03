@@ -34,6 +34,8 @@ paths:
     $ref: './identity-and-access.yaml#/paths/~1users'
   /users/{id}:
     $ref: './identity-and-access.yaml#/paths/~1users~1{id}'
+  /fleet-status-reports:
+      $ref: './fleet-management.yaml#/paths/~1fleet-status-reports'
   /drivers:
     $ref: './fleet-management.yaml#/paths/~1drivers'
   /drivers/me/vehicle-assignment:

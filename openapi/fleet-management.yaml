@@ -3,6 +3,39 @@ info:
   title: FleetSafe API - Fleet Management
   version: 0.1.0
 paths:
+  /fleet-status-reports:
+    get:
+      tags: [Fleet Management]
+      operationId: getFleetStatusReport
+      summary: Get the status report of the fleet
+      description: >-
+        Roles: FLEET_SUPERVISOR, ADMINISTRATOR. Vehicles by operational status, the causes of the
+        ones that are not enabled, the open incidents and the documents expired or about to expire.
+        Without fleetId it covers every vehicle of the company.
+      parameters:
+        - $ref: './common.yaml#/components/parameters/AcceptLanguage'
+        - name: fleetId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The status report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FleetStatusReportResource'
+        '400':
+          $ref: './common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: './common.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: './common.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './common.yaml#/components/responses/NotFound'
+
   /drivers/me/vehicle-assignment:
     get:
       tags: [Fleet Management]
@@ -185,6 +218,119 @@ paths:
 
 components:
   schemas:
+    FleetStatusReportResource:
+      type: object
+      required: [totalVehicles, vehiclesByStatus, notEnabledVehicles, openIncidents, documentAlerts]
+      properties:
+        fleetId:
+          type: [string, 'null']
+          format: uuid
+        totalVehicles:
+          type: integer
+          examples: [12]
+        vehiclesByStatus:
+          type: object
+          required: [enabled, observed, notEnabled]
+          properties:
+            enabled:
+              type: integer
+              examples: [9]
+            observed:
+              type: integer
+              examples: [2]
+            notEnabled:
+              type: integer
+              examples: [1]
+        notEnabledVehicles:
+          type: array
+          items:
+            type: object
+            required: [vehicleId, plate, causes]
+            properties:
+              vehicleId:
+                type: string
+                format: uuid
+              plate:
+                type: string
+                examples: [ABC-123]
+              causes:
+                type: array
+                description: Names of the blocking evaluation rules.
+                items:
+                  type: string
+                examples: [[Failed brakes block the vehicle]]
+        openIncidents:
+          type: array
+          description: Only the vehicles with incidents registered or in review.
+          items:
+            type: object
+            required: [vehicleId, plate, total, incidents]
+            properties:
+              vehicleId:
+                type: string
+                format: uuid
+              plate:
+                type: string
+                examples: [ABC-123]
+              total:
+                type: integer
+                examples: [1]
+              incidents:
+                type: array
+                items:
+                  type: object
+                  required: [id, severity, status, description, reportedAt]
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    severity:
+                      type: string
+                      examples: [HIGH]
+                    status:
+                      type: string
+                      enum: [REGISTERED, IN_REVIEW]
+                    description:
+                      type: string
+                      examples: [The brakes make noise.]
+                    reportedAt:
+                      type: string
+                      format: date-time
+        documentAlerts:
+          type: array
+          description: Only the vehicles with documents expired or expiring within 30 days.
+          items:
+            type: object
+            required: [vehicleId, plate, documents]
+            properties:
+              vehicleId:
+                type: string
+                format: uuid
+              plate:
+                type: string
+                examples: [ABC-123]
+              documents:
+                type: array
+                items:
+                  type: object
+                  required: [id, documentType, number, expirationDate, status]
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    documentType:
+                      type: string
+                      examples: [SOAT]
+                    number:
+                      type: string
+                      examples: [SOAT-0001]
+                    expirationDate:
+                      type: string
+                      format: date
+                    status:
+                      type: string
+                      enum: [EXPIRING, EXPIRED]
+
     VehicleSummaryResource:
       type: object
       required: [id, plate, brand, model, year, type, currentStatus]
